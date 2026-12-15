@@ -127,7 +127,7 @@ function QxPayouts(){
   var save=function(){
     var nm2=String(form.customer||``).trim(),pd=QxNum(form.paid),ch=QxNum(form.charged);
     if(!nm2){setMsg(`اكتب اسم العميل`);return}
-    if(!(pd>0)&&!(ch>0)){setMsg(`اكتب مبلغ «جاب» أو «زود عليه» — واحد منهم على الأقل`);return}
+    if(!(pd>0)&&!(ch>0)){setMsg(`اكتب مبلغ «جاب» أو «خرج» — واحد منهم على الأقل`);return}
     var rec={customer:nm2,paid:pd,charged:ch,date:form.date||QxToday(),note:String(form.note||``).trim()};
     if(editId){
       setRows(function(cur){return cur.map(function(r){return r.id===editId?{...r,...rec}:r})});
@@ -214,7 +214,7 @@ function QxPayouts(){
         return (0,E.jsxs)(`div`,{className:`py-1.5 px-1.5`,children:[
           (0,E.jsxs)(`div`,{className:`flex items-center gap-1.5`,children:[
             pd>0?(0,E.jsxs)(`span`,{className:`chip shrink-0`,style:{background:`rgba(34,197,94,.13)`,color:`#22c55e`,padding:`1px 7px`,fontSize:`0.64rem`},children:[`جاب `,QxMoney(pd)]}):null,
-            ch>0?(0,E.jsxs)(`span`,{className:`chip shrink-0`,style:{background:`rgba(239,68,68,.13)`,color:`#f87171`,padding:`1px 7px`,fontSize:`0.64rem`},children:[`زود `,QxMoney(ch)]}):null,
+            ch>0?(0,E.jsxs)(`span`,{className:`chip shrink-0`,style:{background:`rgba(239,68,68,.13)`,color:`#f87171`,padding:`1px 7px`,fontSize:`0.64rem`},children:[`خرج `,QxMoney(ch)]}):null,
             (0,E.jsx)(`span`,{className:`text-[0.6rem] text-dim-faint truncate min-w-0`,children:r.note||``}),
             (0,E.jsx)(`span`,{className:`flex-1`}),
             (0,E.jsx)(`span`,{className:`text-[0.6rem] text-dim-faint shrink-0`,children:r.date||`—`}),
@@ -255,7 +255,7 @@ function QxPayouts(){
             (0,E.jsx)(`input`,{className:`field`,type:`number`,inputMode:`decimal`,placeholder:`0`,value:form.paid,style:{borderColor:`rgba(34,197,94,.45)`,background:`rgba(34,197,94,.06)`},onChange:function(e){setForm({...form,paid:e.target.value})}})
           ]}),
           (0,E.jsxs)(`label`,{className:`fl`,children:[
-            (0,E.jsx)(`span`,{className:`fl-lab`,style:{color:`#f87171`},children:`زود عليه`}),
+            (0,E.jsx)(`span`,{className:`fl-lab`,style:{color:`#f87171`},children:`خرج`}),
             (0,E.jsx)(`input`,{className:`field`,type:`number`,inputMode:`decimal`,placeholder:`0`,value:form.charged,style:{borderColor:`rgba(239,68,68,.45)`,background:`rgba(239,68,68,.06)`},onChange:function(e){setForm({...form,charged:e.target.value})}})
           ]})
         ]}),
