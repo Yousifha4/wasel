@@ -118,7 +118,7 @@ function QxPayouts(){
   })();
   accounts.sort(function(a,b){return (b.balance-a.balance)||String(b.last).localeCompare(String(a.last))});
   var shown=accounts.filter(function(a){return !query||QxPayoutsKey(a.name).indexOf(QxPayoutsKey(query))>=0});
-  var owed=accounts.reduce(function(t,a){return t+(a.balance>0?a.balance:0)},0);
+  var owed=rows.reduce(function(t,r){return t+QxNum(r.charged)-QxNum(r.paid)},0);
   var credit=accounts.reduce(function(t,a){return t+(a.balance<0?-a.balance:0)},0);
   var active=cust?accounts.filter(function(a){return a.key===QxPayoutsKey(cust)})[0]:null;
   var moves=cust?rows.filter(function(r){return QxPayoutsKey(r.customer)===QxPayoutsKey(cust)}).sort(function(a,b){return String(b.date||``).localeCompare(String(a.date||``))||((b.createdAt||0)-(a.createdAt||0))}):[];
@@ -180,16 +180,16 @@ function QxPayouts(){
   var balText=function(v){return v>0?`عليه `+QxMoney(v):v<0?`له `+QxMoney(-v):`مسدد`};
   var hero=owed;
   return (0,E.jsxs)(`div`,{className:`page-enter space-y-3`,children:[
-    (0,E.jsxs)(`div`,{className:`glass`,style:{padding:`1rem`,position:`relative`,overflow:`hidden`},children:[
-      (0,E.jsx)(`span`,{style:{position:`absolute`,insetInlineStart:0,top:0,bottom:0,width:`3px`,background:`#f87171`}}),
+    (0,E.jsxs)(`div`,{className:`glass`,style:{padding:`1rem`,position:`relative`},children:[
+      (0,E.jsx)(`span`,{style:{position:`absolute`,insetInlineStart:0,top:0,bottom:0,width:`3px`,borderRadius:`3px`,background:`#f87171`}}),
       (0,E.jsxs)(`div`,{className:`flex items-start justify-between gap-2`,children:[
         (0,E.jsxs)(`div`,{className:`min-w-0`,children:[
-          (0,E.jsx)(`p`,{className:`text-[0.72rem]`,style:{color:`#9aa4ad`},children:`فلوس في جيب الناس`}),
+          (0,E.jsx)(`p`,{className:`text-[0.72rem]`,style:{color:`#9aa4ad`},children:`فلوس عند الناس`}),
           (0,E.jsxs)(`p`,{className:`font-bold mt-1`,style:{fontSize:`1.6rem`,color:`#f87171`},dir:`ltr`,children:[QxMoney(hero),` ج.م`]})
         ]}),
         (0,E.jsxs)(`div`,{className:`relative shrink-0`,children:[
           (0,E.jsx)(`button`,{onClick:function(){setMenu(!menu)},className:`btn btn-ghost !py-1.5 !px-2 text-[0.72rem]`,"aria-label":`نسخة احتياطية`,children:`\u22ef`}),
-          menu?(0,E.jsxs)(`div`,{className:`glass`,style:{position:`absolute`,top:`calc(100% + 6px)`,insetInlineEnd:0,zIndex:20,minWidth:`11rem`,padding:`.35rem`},children:[
+          menu?(0,E.jsxs)(`div`,{style:{position:`absolute`,top:`calc(100% + 8px)`,insetInlineEnd:0,zIndex:80,minWidth:`11.5rem`,padding:`.35rem`,background:`#17171c`,border:`1px solid rgba(255,255,255,.09)`,borderRadius:`14px`,boxShadow:`0 18px 44px rgba(0,0,0,.6), 0 2px 8px rgba(0,0,0,.45)`},children:[
             (0,E.jsx)(`button`,{onClick:doExport,className:`w-full text-start text-[0.74rem] px-2 py-2 rounded-lg hover:bg-white/[0.06]`,children:`تصدير نسخة احتياطية`}),
             (0,E.jsx)(`button`,{onClick:function(){setMenu(!1);fr.current&&fr.current.click()},className:`w-full text-start text-[0.74rem] px-2 py-2 rounded-lg hover:bg-white/[0.06]`,children:`استيراد نسخة`})
           ]}):null
