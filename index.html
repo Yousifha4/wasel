@@ -427,6 +427,18 @@ var QxSb={
    if(r&&r.error)throw Error(String(r.error.message||``));
    return (r&&r.data)||[];
  },
+ async createMember(p){
+   let sb=await QxSb.connect();
+   if(!sb)throw Error(`مفيش سيرفر مربوط`);
+   let ses=await sb.auth.getSession();
+   let tok=(ses&&ses.data&&ses.data.session&&ses.data.session.access_token)||``;
+   if(!tok)throw Error(`لازم تسجل دخول الأول`);
+   let r=await sb.functions.invoke(`create-member`,{body:p,headers:{Authorization:`Bearer `+tok}});
+   let d=r&&r.data;
+   if(r&&r.error)throw Error((d&&d.error)||String(r.error.message||`مش قادر أضيف العضو دلوقتي`));
+   if(d&&d.error)throw Error(d.error);
+   return d||{ok:!0};
+ },
  async saveMember(id,patch){
    let sb=await QxSb.connect();
    if(!sb)throw Error(`مفيش سيرفر مربوط`);
