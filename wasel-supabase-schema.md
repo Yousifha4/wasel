@@ -254,8 +254,10 @@ create policy shop_write on public.shop_settings for update to authenticated
 
 -- products / vehicles / team_members: الكل يقرا، المدير يكتب
 create policy products_read on public.products for select to authenticated using (true);
+-- الكتابة: المدير أو مسؤول المخزن (اعتماد يوزيف 15 ديسمبر)
 create policy products_write on public.products for all to authenticated
-  using (public.is_manager()) with check (public.is_manager());
+  using (public.is_manager() or public.my_role() = 'storekeeper')
+  with check (public.is_manager() or public.my_role() = 'storekeeper');
 
 create policy vehicles_read on public.vehicles for select to authenticated using (true);
 create policy vehicles_write on public.vehicles for all to authenticated
