@@ -382,7 +382,10 @@ function QxShopOut(){
       ]}),
       list.length?(0,E.jsxs)(`div`,{className:`divide-y divide-white/[0.045]`,children:[
         list.slice(0,limit).map(function(r){
-          var isPay=r.type===`payment`,isTech=r.kind===`tech`;
+          var isPay=r.type===`payment`,isTech=r.kind===`tech`,
+              tTxt=(function(){try{var d=new Date(r.at||r.createdAt||0);if(!d.getTime())return ``;return d.toLocaleTimeString(`en-GB`,{hour:`2-digit`,minute:`2-digit`})}catch(e){return ``}})(),
+              accTxt=r.account===`net`?`خرج النت`:`خرج المحل`,
+              itemsTxt=(r.items||[]).map(function(it){return String(it.name||``)+` × `+QxNum(it.qty)}).join(` · `);
           return (0,E.jsxs)(`div`,{className:`py-1.5 px-1.5`,children:[
             (0,E.jsxs)(`div`,{className:`flex items-center gap-1.5`,children:[
               (0,E.jsx)(`p`,{className:`flex-1 min-w-0 text-[0.84rem] font-medium truncate`,style:{textAlign:`right`},children:r.who}),
@@ -392,10 +395,13 @@ function QxShopOut(){
               isTech?(0,E.jsx)(`span`,{className:`chip shrink-0`,style:{background:`rgba(168,85,247,.14)`,color:`#c4b5fd`,padding:`1px 6px`,fontSize:`0.6rem`},children:`مميز`}):null,
               r.productName?(0,E.jsxs)(`span`,{className:`text-[0.62rem] text-dim-main truncate min-w-0`,children:[r.productName,` × `,QxNum(r.qty)]}):null,
               (0,E.jsx)(`span`,{className:`text-[0.6rem] text-dim-faint shrink-0`,children:r.date||`—`}),
+              tTxt?(0,E.jsx)(`span`,{className:`text-[0.6rem] text-dim-faint shrink-0`,children:tTxt}):null,
+              !isPay?(0,E.jsx)(`span`,{className:`chip shrink-0`,style:{background:`rgba(255,255,255,.06)`,color:`#cbd5e1`,padding:`1px 6px`,fontSize:`0.58rem`},children:accTxt}):null,
               (0,E.jsx)(`span`,{className:`text-[0.6rem] text-dim-faint truncate min-w-0`,children:r.note||``}),
               (0,E.jsx)(`span`,{className:`flex-1`}),
               (0,E.jsx)(`button`,{onClick:function(){del(r.id)},className:`p-1 text-dim-faint hover:text-state-danger`,"aria-label":`حذف`,children:(0,E.jsx)(Ne,{size:12})})
-            ]})
+            ]}),
+            itemsTxt?(0,E.jsx)(`p`,{className:`text-[0.62rem] text-dim-main mt-1 truncate`,style:{textAlign:`right`},children:itemsTxt}):null
           ]},r.id)
         }),
         (list.length>4)?(0,E.jsxs)(`div`,{className:`mt-2 flex gap-1.5`,children:[(limit<list.length)?(0,E.jsxs)(`button`,{onClick:function(){setLimit(list.length)},className:`btn btn-ghost flex-1 text-[0.74rem]`,children:[`عرض المزيد · فاضل `,list.length-limit]}):null,(limit>4)?(0,E.jsx)(`button`,{onClick:function(){setLimit(4)},className:`btn btn-ghost text-[0.74rem]`,children:`عرض أقل`}):null]}):null
@@ -1254,19 +1260,27 @@ function QxCashier(){
       xoQS=(0,l.useState)(``),xoQ=xoQS[0],setXoQ=xoQS[1],
       xoWS=(0,l.useState)(``),xoWho=xoWS[0],setXoWho=xoWS[1],
       xoAS=(0,l.useState)(``),xoAmt=xoAS[0],setXoAmt=xoAS[1],
-      xoMS=(0,l.useState)(``),xoMsg=xoMS[0],setXoMsg=xoMS[1];
+      xoMS=(0,l.useState)(``),xoMsg=xoMS[0],setXoMsg=xoMS[1],
+      xoAcctS=(0,l.useState)(`shop`),xoAcct=xoAcctS[0],setXoAcct=xoAcctS[1],
+      xoLinesS=(0,l.useState)([]),xoLines=xoLinesS[0],setXoLines=xoLinesS[1],
+      xoPickS=(0,l.useState)(``),xoPick=xoPickS[0],setXoPick=xoPickS[1];
+  let xoTotal=xoLines.reduce((a,x)=>a+QxNum(x.price)*QxNum(x.qty),0);
+  let xoHits=xoPick.trim()?(pr||[]).filter(p=>String(p.name||``).toLowerCase().indexOf(xoPick.trim().toLowerCase())>=0||String(p.sku||``).toLowerCase().indexOf(xoPick.trim().toLowerCase())>=0).slice(0,4):[];
+  let addXoLine=p=>{setXoLines(ls=>{let i=ls.findIndex(x=>x.pid===p.id);if(i>=0){let a=ls.slice();a[i]={...a[i],qty:QxNum(a[i].qty)+1};return a}return ls.concat([{pid:p.id,name:p.name,qty:1,price:QxNum(p.price)}])});setXoPick(``)};
+  let rmXoLine=i=>setXoLines(ls=>ls.filter((_,k)=>k!==i));
   let custNames=(()=>{let m={},o=[];soRows.forEach(r=>{if(r.kind!==`customer`)return;let k=String(r.who||``).trim();if(!k)return;let kk=k.toLowerCase();if(m[kk])return;m[kk]=1;o.push(k)});return o})();
   let custHits=xoQ.trim()?custNames.filter(n=>n.toLowerCase().indexOf(xoQ.trim().toLowerCase())>=0).slice(0,5):custNames.slice(0,5);
   let openXo=()=>{setXoOpen(!0);setXoMsg(``)};
   let saveXo=()=>{
-    let nm=String(xoWho||xoQ||``).trim(),amt=QxNum(xoAmt);
+    let nm=String(xoWho||xoQ||``).trim(),amt=xoLines.length?xoTotal:QxNum(xoAmt);
     if(!nm){setXoMsg(`اختار عميل أو اكتب اسمه`);return}
-    if(!(amt>0)){setXoMsg(`اكتب المبلغ الأول`);return}
-    let row={id:`so`+Date.now(),kind:`customer`,type:`charge`,who:nm,productName:``,qty:1,amount:amt,date:QxToday(),note:`من شاشة المبيعات`,createdAt:Date.now()};
+    if(!(amt>0)){setXoMsg(`ضيف صنف أو اكتب المبلغ`);return}
+    let items=xoLines.map(x=>({name:x.name,qty:QxNum(x.qty),price:QxNum(x.price)}));
+    let row={id:`so`+Date.now(),kind:`customer`,type:`charge`,who:nm,account:xoAcct,items:items,productName:items.length?items.map(i=>i.name).join(` · `):``,qty:items.length?items.reduce((a,i)=>a+i.qty,0):1,amount:amt,date:QxToday(),at:Date.now(),note:`من شاشة المبيعات`,createdAt:Date.now()};
     let nx=[row].concat(soRows);
     setSoRows(nx);
     try{localStorage.setItem(`wasl.shopout`,JSON.stringify(nx))}catch(e){}
-    setXoOpen(!1);setXoQ(``);setXoWho(``);setXoAmt(``);setXoMsg(``);
+    setXoOpen(!1);setXoQ(``);setXoWho(``);setXoAmt(``);setXoMsg(``);setXoLines([]);setXoPick(``);setXoAcct(`shop`);
     setFlash(`اتسجل خرج ${QxMoney(amt)} ج.م على ${nm}`);
     setTimeout(()=>setFlash(``),2600);
   };
@@ -1391,7 +1405,16 @@ function QxCashier(){
       ]}),
       xoWho?(0,E.jsxs)(`div`,{children:[
         (0,E.jsxs)(`p`,{className:`text-[0.74rem] text-dim-main mb-2`,children:[`العميل: `,(0,E.jsx)(`b`,{className:`text-white`,children:xoWho})]}),
-        (0,E.jsx)(`input`,{className:`field`,type:`number`,inputMode:`numeric`,placeholder:`المبلغ ج.م`,value:xoAmt,onChange:e=>setXoAmt(e.target.value)}),
+        (0,E.jsx)(`p`,{className:`text-[0.7rem] text-dim-main mb-1`,children:`الخرج من أنهي حساب؟`}),
+        (0,E.jsxs)(`div`,{className:`flex gap-1.5 mb-3`,children:[
+          (0,E.jsx)(`button`,{onClick:()=>setXoAcct(`shop`),className:`chip flex-1 justify-center py-1.5`,style:{background:xoAcct===`shop`?`rgba(239,68,68,.18)`:`rgba(255,255,255,.05)`,color:xoAcct===`shop`?`#f87171`:`#9aa4ad`},children:`خرج المحل`}),
+          (0,E.jsx)(`button`,{onClick:()=>setXoAcct(`net`),className:`chip flex-1 justify-center py-1.5`,style:{background:xoAcct===`net`?`rgba(239,68,68,.18)`:`rgba(255,255,255,.05)`,color:xoAcct===`net`?`#f87171`:`#9aa4ad`},children:`خرج النت`})
+        ]}),
+        (0,E.jsx)(`p`,{className:`text-[0.7rem] text-dim-main mb-1`,children:`البضاعة اللي خدها (اختياري)`}),
+        (0,E.jsx)(`input`,{className:`field`,placeholder:`دوّر على صنف…`,value:xoPick,onChange:e=>setXoPick(e.target.value)}),
+        xoHits.length?(0,E.jsx)(`div`,{className:`mt-1 space-y-1`,children:xoHits.map(p=>(0,E.jsxs)(`button`,{onClick:()=>addXoLine(p),style:{display:`flex`,alignItems:`center`,justifyContent:`space-between`,width:`100%`,padding:`.45rem .7rem`,borderRadius:`.7rem`,background:`rgba(255,255,255,.05)`,border:`1px solid rgba(255,255,255,.09)`,fontSize:`0.78rem`},children:[(0,E.jsx)(`span`,{className:`truncate`,children:p.name}),(0,E.jsxs)(`span`,{style:{opacity:.7,whiteSpace:`nowrap`},children:[QxMoney(p.price),` ج.م`]})]},p.id))}):null,
+        xoLines.length?(0,E.jsx)(`div`,{className:`mt-2 space-y-1`,children:xoLines.map((x,i)=>(0,E.jsxs)(`div`,{style:{display:`flex`,alignItems:`center`,gap:`.4rem`,fontSize:`0.76rem`,padding:`.35rem .5rem`,borderRadius:`.6rem`,background:`rgba(255,255,255,.04)`},children:[(0,E.jsx)(`span`,{className:`truncate`,style:{flex:1},children:x.name}),(0,E.jsxs)(`span`,{style:{opacity:.7,whiteSpace:`nowrap`},children:[`× `,x.qty,` · `,QxMoney(QxNum(x.price)*QxNum(x.qty))]}),(0,E.jsx)(`button`,{onClick:()=>rmXoLine(i),className:`text-dim-faint`,style:{padding:`0 .2rem`},"aria-label":`شيل`,children:`×`})]},i))}):null,
+        xoLines.length?(0,E.jsxs)(`p`,{className:`mt-2 text-[0.82rem]`,children:[`الإجمالي: `,(0,E.jsx)(`b`,{className:`text-white`,children:QxMoney(xoTotal)}),` ج.م`]}):(0,E.jsx)(`input`,{className:`field mt-2`,type:`number`,inputMode:`numeric`,placeholder:`المبلغ ج.م`,value:xoAmt,onChange:e=>setXoAmt(e.target.value)}),
         xoMsg?(0,E.jsx)(`p`,{className:`text-[0.72rem] text-state-warn mt-2`,children:xoMsg}):null,
         (0,E.jsxs)(`div`,{className:`flex gap-2 mt-3`,children:[
           (0,E.jsx)(`button`,{onClick:saveXo,className:`btn btn-primary flex-1`,children:`حفظ الخرج`}),
