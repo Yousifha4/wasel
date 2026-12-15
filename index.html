@@ -386,6 +386,7 @@ function QxShopOut(){
           var isPay=r.type===`payment`,isTech=r.kind===`tech`,
               tTxt=(function(){try{var d=new Date(r.at||r.createdAt||0);if(!d.getTime())return ``;return d.toLocaleTimeString(`en-GB`,{hour:`2-digit`,minute:`2-digit`})}catch(e){return ``}})(),
               accTxt=r.account===`net`?`خرج النت`:`خرج المحل`,
+              paidTxt=(!isPay&&QxNum(r.paid)>0)?`دفع `+QxMoney(QxNum(r.paid))+` · الباقي `+QxMoney(QxNum(r.amount)):``,
               itemsTxt=(r.items||[]).map(function(it){return String(it.name||``)+` × `+QxNum(it.qty)}).join(` · `);
           return (0,E.jsxs)(`div`,{className:`py-1.5 px-1.5`,children:[
             (0,E.jsxs)(`div`,{className:`flex items-center gap-1.5`,children:[
@@ -402,6 +403,7 @@ function QxShopOut(){
               (0,E.jsx)(`span`,{className:`flex-1`}),
               (0,E.jsx)(`button`,{onClick:function(){del(r.id)},className:`p-1 text-dim-faint hover:text-state-danger`,"aria-label":`حذف`,children:(0,E.jsx)(Ne,{size:12})})
             ]}),
+            paidTxt?(0,E.jsx)(`p`,{className:`text-[0.62rem] text-state-ok mt-1`,style:{textAlign:`right`},children:paidTxt}):null,
             itemsTxt?(0,E.jsx)(`p`,{className:`text-[0.62rem] text-dim-main mt-1 truncate`,style:{textAlign:`right`},children:itemsTxt}):null
           ]},r.id)
         }),
@@ -1291,8 +1293,12 @@ function QxCashier(){
       xoAS=(0,l.useState)(``),xoAmt=xoAS[0],setXoAmt=xoAS[1],
       xoMS=(0,l.useState)(``),xoMsg=xoMS[0],setXoMsg=xoMS[1],
       xoLinesS=(0,l.useState)([]),xoLines=xoLinesS[0],setXoLines=xoLinesS[1],
+      xoPaidS=(0,l.useState)(``),xoPaid=xoPaidS[0],setXoPaid=xoPaidS[1],
       xoPickS=(0,l.useState)(``),xoPick=xoPickS[0],setXoPick=xoPickS[1];
   let xoTotal=xoLines.reduce((a,x)=>a+QxNum(x.price)*QxNum(x.qty),0);
+  let xoGross=xoLines.length?xoTotal:QxNum(xoAmt);
+  let xoPaidNum=Math.max(0,Math.min(QxNum(xoPaid),xoGross));
+  let xoDue=Math.max(0,xoGross-xoPaidNum);
   let xoHits=xoPick.trim()?(pr||[]).filter(p=>String(p.name||``).toLowerCase().indexOf(xoPick.trim().toLowerCase())>=0||String(p.sku||``).toLowerCase().indexOf(xoPick.trim().toLowerCase())>=0).slice(0,4):[];
   let addXoLine=p=>{setXoLines(ls=>{let i=ls.findIndex(x=>x.pid===p.id);if(i>=0){let a=ls.slice();a[i]={...a[i],qty:QxNum(a[i].qty)+1};return a}return ls.concat([{pid:p.id,name:p.name,qty:1,price:QxNum(p.price)}])});setXoPick(``)};
   let rmXoLine=i=>setXoLines(ls=>ls.filter((_,k)=>k!==i));
@@ -1303,16 +1309,16 @@ function QxCashier(){
     if(lines.length)setXoLines(lines.map(l=>({pid:l.pid,name:l.name,qty:QxNum(l.qty),price:QxNum(l.price)})));
   };
   let saveXo=()=>{
-    let nm=String(xoWho||xoQ||``).trim(),amt=xoLines.length?xoTotal:QxNum(xoAmt);
+    let nm=String(xoWho||xoQ||``).trim(),gross=xoGross,paid=xoPaidNum,due=xoDue;
     if(!nm){setXoMsg(`اختار عميل أو اكتب اسمه`);return}
-    if(!(amt>0)){setXoMsg(`ضيف صنف أو اكتب المبلغ`);return}
+    if(!(gross>0)){setXoMsg(`ضيف صنف أو اكتب المبلغ`);return}
     let items=xoLines.map(x=>({name:x.name,qty:QxNum(x.qty),price:QxNum(x.price)}));
-    let row={id:`so`+Date.now(),kind:`customer`,type:`charge`,who:nm,account:`shop`,items:items,productName:items.length?items.map(i=>i.name).join(` · `):``,qty:items.length?items.reduce((a,i)=>a+i.qty,0):1,amount:amt,date:QxToday(),at:Date.now(),note:`من شاشة المبيعات`,createdAt:Date.now()};
+    let row={id:`so`+Date.now(),kind:`customer`,type:`charge`,who:nm,account:`shop`,items:items,productName:items.length?items.map(i=>i.name).join(` · `):``,qty:items.length?items.reduce((a,i)=>a+i.qty,0):1,total:gross,paid:paid,amount:due,date:QxToday(),at:Date.now(),note:`من شاشة المبيعات`,createdAt:Date.now()};
     let nx=[row].concat(soRows);
     setSoRows(nx);
     try{localStorage.setItem(`wasl.shopout`,JSON.stringify(nx))}catch(e){}
-    setXoOpen(!1);setXoQ(``);setXoWho(``);setXoAmt(``);setXoMsg(``);setXoLines([]);setXoPick(``);
-    setFlash(`اتسجل خرج ${QxMoney(amt)} ج.م على ${nm}`);
+    setXoOpen(!1);setXoQ(``);setXoWho(``);setXoAmt(``);setXoMsg(``);setXoLines([]);setXoPick(``);setXoPaid(``);
+    setFlash(paid>0?`اتسجل خرج ${QxMoney(gross)} ج.م على ${nm} — دفع ${QxMoney(paid)} والباقي ${QxMoney(due)}`:`اتسجل خرج ${QxMoney(gross)} ج.م على ${nm}`);
     setTimeout(()=>setFlash(``),2600);
   };
   let add=p=>{
@@ -1437,6 +1443,9 @@ function QxCashier(){
         xoHits.length?(0,E.jsx)(`div`,{className:`mt-1 space-y-1`,children:xoHits.map(p=>(0,E.jsxs)(`button`,{onClick:()=>addXoLine(p),style:{display:`flex`,alignItems:`center`,justifyContent:`space-between`,width:`100%`,padding:`.45rem .7rem`,borderRadius:`.7rem`,background:`rgba(255,255,255,.05)`,border:`1px solid rgba(255,255,255,.09)`,fontSize:`0.78rem`},children:[(0,E.jsx)(`span`,{className:`truncate`,children:p.name}),(0,E.jsxs)(`span`,{style:{opacity:.7,whiteSpace:`nowrap`},children:[QxMoney(p.price),` ج.م`]})]},p.id))}):null,
         xoLines.length?(0,E.jsx)(`div`,{className:`mt-2 space-y-1`,children:xoLines.map((x,i)=>(0,E.jsxs)(`div`,{style:{display:`flex`,alignItems:`center`,gap:`.35rem`,fontSize:`0.76rem`,padding:`.35rem .5rem`,borderRadius:`.6rem`,background:`rgba(255,255,255,.04)`},children:[(0,E.jsx)(`span`,{className:`truncate`,style:{flex:1},children:x.name}),(0,E.jsx)(`input`,{type:`number`,inputMode:`numeric`,value:x.qty,onChange:e=>setXoLines(ls=>ls.map((y,k)=>k===i?{...y,qty:Math.max(1,QxNum(e.target.value))}:y)),style:{width:`3.1rem`,padding:`.2rem`,borderRadius:`.5rem`,background:`rgba(255,255,255,.07)`,border:`1px solid rgba(255,255,255,.12)`,textAlign:`center`,fontSize:`0.74rem`},"aria-label":`الكمية`}),(0,E.jsx)(`input`,{type:`number`,inputMode:`numeric`,value:x.price,onChange:e=>setXoLines(ls=>ls.map((y,k)=>k===i?{...y,price:QxNum(e.target.value)}:y)),style:{width:`4.2rem`,padding:`.2rem`,borderRadius:`.5rem`,background:`rgba(255,255,255,.07)`,border:`1px solid rgba(255,255,255,.12)`,textAlign:`center`,fontSize:`0.74rem`},"aria-label":`السعر`}),(0,E.jsx)(`span`,{style:{opacity:.7,whiteSpace:`nowrap`,fontSize:`0.7rem`},children:QxMoney(QxNum(x.price)*QxNum(x.qty))}),(0,E.jsx)(`button`,{onClick:()=>rmXoLine(i),className:`text-dim-faint`,style:{padding:`0 .2rem`},"aria-label":`شيل`,children:`×`})]},i))}):null,
         xoLines.length?(0,E.jsxs)(`p`,{className:`mt-2 text-[0.82rem]`,children:[`الإجمالي: `,(0,E.jsx)(`b`,{className:`text-white`,children:QxMoney(xoTotal)}),` ج.م`]}):(0,E.jsx)(`input`,{className:`field mt-2`,type:`number`,inputMode:`numeric`,placeholder:`المبلغ ج.م`,value:xoAmt,onChange:e=>setXoAmt(e.target.value)}),
+        (0,E.jsx)(`p`,{className:`text-[0.7rem] text-dim-main mt-2 mb-1`,children:`دفع كام دلوقتي؟ (اختياري)`}),
+        (0,E.jsx)(`input`,{className:`field`,type:`number`,inputMode:`numeric`,placeholder:`دفع الآن ج.م`,value:xoPaid,onChange:e=>setXoPaid(e.target.value)}),
+        (0,E.jsx)(`p`,{className:`mt-2 text-[0.82rem]`,children:[`الباقي على العميل: `,(0,E.jsx)(`b`,{style:{color:xoDue>0?`#f87171`:`#22c55e`},children:QxMoney(xoDue)}),` ج.م`]}),
         xoMsg?(0,E.jsx)(`p`,{className:`text-[0.72rem] text-state-warn mt-2`,children:xoMsg}):null,
         (0,E.jsxs)(`div`,{className:`flex gap-2 mt-3`,children:[
           (0,E.jsx)(`button`,{onClick:saveXo,className:`btn btn-primary flex-1`,children:`حفظ الخرج`}),
