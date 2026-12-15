@@ -91,8 +91,8 @@ function QxOwner(){
 function QxWho(){
   var b=QxOwner(),p=null;
   try{p=JSON.parse(localStorage.getItem(`wasl.profile`)||`null`)}catch(e){}
-  var o={name:b.name,photo:``,owner:b.owner};
-  if(p&&p.owner===b.owner){if(p.name)o.name=p.name;if(p.photo)o.photo=p.photo}
+  var o={name:b.name,photo:``,owner:b.owner,theme:null};
+  if(p&&p.owner===b.owner){if(p.name)o.name=p.name;if(p.photo)o.photo=p.photo;if(p.theme)o.theme=p.theme}
   var parts=String(o.name||`؟`).trim().split(/\s+/).filter(Boolean);
   o.initials=(parts.length>1?parts.slice(0,2).map(function(x){return x.charAt(0)}).join(``):(parts[0]||`؟`).slice(0,2))||`؟`;
   return o;
@@ -213,7 +213,7 @@ function QxThemeApply(t){
   }catch(e){}
 }
 function QxAccent(){try{let t=QxPrefs().theme;return t&&t.light?t.light:`#e11d74`}catch(e){return `#e11d74`}}
-function QxApplyPrefs(){try{QxThemeApply(QxPrefs().theme)}catch(e){}}
+function QxApplyPrefs(){try{var w=null;try{w=QxWho()}catch(e){};QxThemeApply((w&&w.theme)||QxPrefs().theme)}catch(e){}}
 try{QxApplyPrefs()}catch(e){}
 var QxSb={
  client:null,busy:!1,applying:!1,tm:null,setters:{},chans:{},subs:new Set(),
@@ -314,7 +314,7 @@ var QxSb={
    if(!prof||prof.active===!1){try{await sb.auth.signOut()}catch(e2){}let er=Error(perr&&String(perr.code||``)===`42P01`?`جدول الفريق لسه مش متظبط على السيرفر — نفّذ كود SQL الأول`:`الحساب ده مش متسجل في الفريق — كلم المدير يضيفك`);er.team=!0;throw er}
    let sess={id:u.id,email:u.email||``,name:prof.name||u.email||``,role:prof.role||`technician`};
    try{localStorage.setItem(`wasl.sbuser`,JSON.stringify(sess))}catch(e){}
-   try{localStorage.setItem(`wasl.profile`,JSON.stringify({owner:`u:`+String(u.email||``),name:prof.name||``,photo:prof.avatar_url||``}))}catch(e){}
+   try{localStorage.setItem(`wasl.profile`,JSON.stringify({owner:`u:`+String(u.email||``),name:prof.name||``,photo:prof.avatar_url||``,theme:(prof.prefs&&prof.prefs.theme)||null}))}catch(e){}
    try{QxProfPing()}catch(e){}
    return sess;
  },
@@ -325,6 +325,14 @@ var QxSb={
    if(r.error)throw Error(r.error.message||`مش قادر أغيّر كلمة السر`);
    return !0;
  },
+  async saveMyProfile(p){
+    let sb=await QxSb.connect();
+    if(!sb)throw Error(`مفيش سيرفر مربوط`);
+    let payload={name:p&&p.name||null,avatar:p&&p.photo||null,theme:(p&&p.theme)||null};
+    let r=await sb.rpc(`save_my_profile`,{new_name:payload.name,new_avatar:payload.avatar,new_theme:payload.theme});
+    if(r&&r.error)throw Error(String(r.error.message||``));
+    return !0;
+  },
  signOut(){try{if(QxSb.client)QxSb.client.auth.signOut()}catch(e){}try{localStorage.removeItem(`wasl.sbuser`)}catch(e){}}
 };
 function QxServer(){
@@ -380,7 +388,13 @@ function St(){
   let isSrv=!!QxSess();
   let name=(me&&me.name)||`—`,mail=(me&&(me.email||me.username))||``,role=(me&&me.role)||`technician`;
   let roleLbl=role===`manager`?`مدير المحل`:role===`storekeeper`?`مسؤول مخزن`:role===`support`?`خدمة عملاء`:`فني`;
-  let pick=(t)=>{setThm(t);QxSetPref(`theme`,t)};
+  let pick=(t)=>{
+    setThm(t);QxSetPref(`theme`,t);
+    let own=QxOwner().owner,cur=QxWho();
+    try{setProf({owner:own,name:cur.name||``,photo:cur.photo||``,theme:t})}catch(e){}
+    QxProfPing();
+    if(QxSess()){QxSb.saveMyProfile({name:cur.name||null,photo:cur.photo||null,theme:t}).catch(()=>{})}
+  };
   let who=QxWho();
   let[edOpen,setEdOpen]=(0,l.useState)(!1),[edName,setEdName]=(0,l.useState)(``),[edPhoto,setEdPhoto]=(0,l.useState)(``),[edMsg,setEdMsg]=(0,l.useState)(``),[edBusy,setEdBusy]=(0,l.useState)(!1);
   let pickFile=async(ev)=>{
@@ -420,8 +434,8 @@ function St(){
         try{let ss=QxSess();if(ss){ss.name=nm;localStorage.setItem(`wasl.sbuser`,JSON.stringify(ss))}}catch(e){}
       }catch(e){note=`مش قادر أحفظ على السيرفر دلوقتي (${String(e&&e.message||e).slice(0,90)}) — اتحفظ على الجهاز.`}
     }
-    let own=QxOwner().owner;
-    try{setProf({owner:own,name:nm,photo:photo||``})}catch(e){}
+    let own=QxOwner().owner,curTh=(QxWho().theme)||null;
+    try{setProf({owner:own,name:nm,photo:photo||``,theme:curTh})}catch(e){}
     try{let u=JSON.parse(localStorage.getItem(`wasl.user`)||`null`);if(u){u.name=nm;localStorage.setItem(`wasl.user`,JSON.stringify(u))}}catch(e){}
     QxProfPing();
     setEdBusy(!1);setEdMsg(note||`اتحفظ ✓`);

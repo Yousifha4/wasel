@@ -385,3 +385,34 @@ create policy "avatars update" on storage.objects for update to authenticated us
 ```
 
 لو الخطوتين دول مش متعملين: الاسم بيتحفظ على السيرفر عادي، والصورة بتتحفظ على الجهاز بس، والتطبيق بيقول للمستخدم كده صراحةً بدل ما يفشل في صمت.
+
+---
+
+## 9) تفضيلات كل مستخدم (اللون) — تخص العضو
+
+اللون (وصورة البروفايل) بقوا محفوظين على صف العضو نفسه مش على الجهاز، فالمستخدم بيلاقي نفس الشكل على أي موبايل. نفّذ ده بعد قسم 8 (الصور):
+
+```sql
+-- تفضيلات العضو (اللون وغيره) — jsonb
+alter table public.members add column if not exists prefs jsonb not null default '{}'::jsonb;
+
+-- العضو يعدّل اسمه وصورته ولونه بس، ومش يقدر يلمس دوره ولا صلاحياته
+create or replace function public.save_my_profile(new_name text, new_avatar text, new_theme text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  update public.members set
+    name       = coalesce(nullif(btrim(new_name), ''), name),
+    avatar_url = coalesce(new_avatar, avatar_url),
+    prefs      = case when new_theme is null then prefs
+                      else jsonb_set(coalesce(prefs, '{}'::jsonb), '{theme}', to_jsonb(new_theme), true)
+                 end
+  where id = auth.uid();
+end $$;
+
+revoke all on function public.save_my_profile(text,text,text) from anon;
+grant execute on function public.save_my_profile(text,text,text) to authenticated;
+```
+
+- الدالة دي بتشتغل بحقوق المالك (security definer) وبتمسح بس الأعمدة التلاتة (الاسم، الصورة، اللون) للعضو اللي عامل دخول — مش بتسمح بتغيير `role` ولا `active` ولا بيانات حد تاني.
+- كلمة السر بتتغير من Supabase Auth نفسه (`auth.updateUser`) — مش من الجدول.
