@@ -87,6 +87,7 @@ function QxPayouts(){
       fs=(0,l.useState)({date:QxToday(),customer:``,amount:``,note:``}),form=fs[0],setForm=fs[1],
       ms=(0,l.useState)(``),msg=ms[0],setMsg=ms[1];
   (0,l.useEffect)(function(){try{localStorage.setItem(`wasl.payouts`,JSON.stringify(rows))}catch(e){}},[rows]);
+  (0,l.useEffect)(function(){QxSb.listPayouts().then(function(list){if(list&&list.length){setRows(list.map(function(r){return {id:r.id,customer:r.customer,amount:QxNum(r.amount),date:String(r.date||``).slice(0,10),note:r.note||``,createdAt:Date.parse(r.date)||0}}))}}).catch(function(){})},[]);
   (0,l.useEffect)(function(){var h=function(){setEditId(null);setForm({date:QxToday(),customer:``,amount:``,note:``});setMsg(``);setOpen(!0)};window.addEventListener(`wasl-new-payout`,h);return function(){window.removeEventListener(`wasl-new-payout`,h)}},[]);
   var all=rows.slice().sort(function(a,b){return String(b.date||``).localeCompare(String(a.date||``))||((b.createdAt||0)-(a.createdAt||0))});
   var list=all.filter(function(r){
@@ -108,9 +109,10 @@ function QxPayouts(){
     }else{
       setRows(function(cur){return [{id:`po`+Date.now(),customer:nm,amount:amt,date:form.date||QxToday(),note:String(form.note||``).trim(),createdAt:Date.now()},...cur]});
     }
+    try{QxSb.savePayout({id:editId||(`po`+Date.now()),customer:nm,amount:amt,date:form.date||QxToday(),note:String(form.note||``).trim()})}catch(e){}
     setOpen(!1);setMsg(``);
   };
-  var del=function(id){if(window.confirm(`متأكد إنك عايز تشيل الحركة دي؟`))setRows(function(cur){return cur.filter(function(r){return r.id!==id})})};
+  var del=function(id){if(window.confirm(`متأكد إنك عايز تشيل الحركة دي؟`)){try{QxSb.deletePayout(id)}catch(e){}setRows(function(cur){return cur.filter(function(r){return r.id!==id})})}};
   return (0,E.jsxs)(`div`,{className:`page-enter space-y-4`,children:[
     (0,E.jsxs)(`div`,{className:`grid gap-3 grid-cols-2`,children:[
       (0,E.jsxs)(`div`,{className:`glass p-3.5`,children:[(0,E.jsx)(`p`,{className:`text-dim-main text-[0.72rem]`,children:`إجمالي اللي ظاهر`}),(0,E.jsxs)(`p`,{className:`font-bold mt-0.5`,style:{fontSize:`var(--fs-stat)`},children:[QxMoney(sum),` ج.م`]})]}),
@@ -530,6 +532,20 @@ var QxSb={
    }
    if(d&&d.error)throw Error(d.error);
    return d||{ok:!0};
+ },
+ async listPayouts(){
+   try{let sb=await QxSb.connect();if(!sb)return null;
+   let r=await sb.from(`payouts`).select(`id,customer,amount,date,note`).order(`date`,{ascending:!1}).limit(500);
+   if(r&&r.error)return null;return (r&&r.data)||[]}catch(e){return null}
+ },
+ async savePayout(row){
+   try{let sb=await QxSb.connect();if(!sb)return !1;
+   let r=await sb.from(`payouts`).upsert({id:row.id,customer:row.customer,amount:row.amount,date:row.date,note:row.note||``});
+   return !(r&&r.error)}catch(e){return !1}
+ },
+ async deletePayout(id){
+   try{let sb=await QxSb.connect();if(!sb)return !1;
+   let r=await sb.from(`payouts`).delete().eq(`id`,id);return !(r&&r.error)}catch(e){return !1}
  },
  async setMemberPassword(id,pw){
    let sb=await QxSb.connect();
