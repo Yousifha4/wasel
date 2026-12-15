@@ -433,9 +433,14 @@ var QxSb={
    let ses=await sb.auth.getSession();
    let tok=(ses&&ses.data&&ses.data.session&&ses.data.session.access_token)||``;
    if(!tok)throw Error(`لازم تسجل دخول الأول`);
-   let r=await sb.functions.invoke(`dynamic-endpoint`,{body:p,headers:{Authorization:`Bearer `+tok}});
-   let d=r&&r.data;
-   if(r&&r.error)throw Error((d&&d.error)||String(r.error.message||`مش قادر أضيف العضو دلوقتي`));
+   let base=String(sb.supabaseUrl||``).replace(/\/$/,``);
+   let res=await fetch(base+`/functions/v1/dynamic-endpoint`,{method:`POST`,headers:{'Content-Type':`application/json`,apikey:String(sb.supabaseKey||``),Authorization:`Bearer `+tok},body:JSON.stringify(p)});
+   let txt=``;try{txt=await res.text()}catch(e){}
+   let d=null;try{d=txt?JSON.parse(txt):null}catch(e){}
+   if(!res.ok){
+     let msg=(d&&(d.error||d.message))||(txt&&txt.trim()?String(txt).trim().slice(0,140):``)||`فشل الطلب (${res.status})`;
+     throw Error(msg+` [${res.status}]`);
+   }
    if(d&&d.error)throw Error(d.error);
    return d||{ok:!0};
  },
