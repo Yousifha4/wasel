@@ -163,24 +163,28 @@ function QxPayouts(){
     ]})
   };
   return (0,E.jsxs)(`div`,{className:`page-enter space-y-3`,children:[
-    (0,E.jsxs)(`div`,{style:{display:`grid`,gridTemplateColumns:`repeat(3, minmax(0,1fr))`,gap:`.5rem`},children:[
-      card(`جاب فلوس`,sumIn,`#22c55e`),
-      card(`شحن خرج`,sumOut,`#f87171`),
-      card(`الفرق`,sumIn-sumOut,`#e9edf1`)
-    ]}),
-    (0,E.jsxs)(`p`,{className:`text-[0.63rem] text-dim-faint text-center`,children:[`الشهر: جاب `,QxMoney(monIn),` · خرج `,QxMoney(monOut),` · الظاهر في القايمة: `,QxMoney(sumIn-sumOut),` ج.م`]}),
+    (0,E.jsxs)(`div`,{className:`glass`,style:{padding:`1rem`,position:`relative`,overflow:`hidden`},children:[
+(0,E.jsx)(`span`,{style:{position:`absolute`,insetInlineStart:0,top:0,bottom:0,width:`3px`,background:(sumIn-sumOut)>=0?`#22c55e`:`#f87171`}}),
+(0,E.jsxs)(`div`,{className:`flex items-start justify-between gap-2`,children:[
+(0,E.jsxs)(`div`,{className:`min-w-0`,children:[
+(0,E.jsx)(`p`,{className:`text-[0.72rem]`,style:{color:`#9aa4ad`},children:(sumIn-sumOut)>=0?`فلوس في جيبه`:`فلوس في جيب الناس`}),
+(0,E.jsxs)(`p`,{className:`font-bold mt-1`,style:{fontSize:`1.6rem`,color:(sumIn-sumOut)>=0?`#22c55e`:`#f87171`},dir:`ltr`,children:[QxMoney(Math.abs(sumIn-sumOut)),` ج.م`]})
+]}),
+(0,E.jsxs)(`div`,{className:`relative shrink-0`,children:[
+(0,E.jsx)(`button`,{onClick:function(){setMenu(!menu)},className:`btn btn-ghost !py-1.5 !px-2 text-[0.72rem]`,"aria-label":`نسخة احتياطية`,children:`⋯`}),
+menu?(0,E.jsxs)(`div`,{className:`glass`,style:{position:`absolute`,top:`calc(100% + 6px)`,insetInlineEnd:0,zIndex:20,minWidth:`11rem`,padding:`.35rem`},children:[
+(0,E.jsx)(`button`,{onClick:doExport,className:`w-full text-start text-[0.74rem] px-2 py-2 rounded-lg hover:bg-white/[0.06]`,children:`تصدير نسخة احتياطية`}),
+(0,E.jsx)(`button`,{onClick:function(){setMenu(!1);fr.current&&fr.current.click()},className:`w-full text-start text-[0.74rem] px-2 py-2 rounded-lg hover:bg-white/[0.06]`,children:`استيراد نسخة`})
+]}):null
+]})
+]}),
+(0,E.jsx)(`input`,{ref:fr,type:`file`,accept:`.json,application/json`,className:`hidden`,onChange:doImport})
+]}),(0,E.jsxs)(`p`,{className:`text-[0.63rem] text-dim-faint text-center`,children:[`الشهر: جاب `,QxMoney(monIn),` · خرج `,QxMoney(monOut),` · الظاهر في القايمة: `,QxMoney(sumIn-sumOut),` ج.م`]}),
     (0,E.jsxs)(`div`,{className:`glass p-4`,children:[
       (0,E.jsxs)(`div`,{className:`flex flex-wrap items-center gap-2 mb-3`,style:{position:`sticky`,top:0,zIndex:6,background:`rgba(17,17,19,.94)`,backdropFilter:`blur(8px)`,paddingTop:`.25rem`,paddingBottom:`.5rem`},children:[
         (0,E.jsx)(`input`,{value:query,onChange:function(e){setQuery(e.target.value);setLimit(12)},className:`field flex-1 min-w-[140px]`,placeholder:`ابحث باسم العميل أو الملاحظة`}),
         (0,E.jsxs)(`button`,{onClick:startNew,className:`btn btn-primary !py-2 text-[0.72rem]`,children:[(0,E.jsx)(Le,{size:13}),` حركة جديدة`]}),
-        (0,E.jsxs)(`div`,{className:`relative`,children:[
-          (0,E.jsx)(`button`,{onClick:function(){setMenu(!menu)},className:`btn btn-ghost !py-2 text-[0.72rem]`,"aria-label":`نسخة احتياطية`,children:`\u22ef`}),
-          menu?(0,E.jsxs)(`div`,{className:`glass`,style:{position:`absolute`,top:`calc(100% + 6px)`,insetInlineEnd:0,zIndex:20,minWidth:`11rem`,padding:`.35rem`},children:[
-            (0,E.jsx)(`button`,{onClick:doExport,className:`w-full text-start text-[0.74rem] px-2 py-2 rounded-lg hover:bg-white/[0.06]`,children:`تصدير نسخة احتياطية`}),
-            (0,E.jsx)(`button`,{onClick:function(){setMenu(!1);fr.current&&fr.current.click()},className:`w-full text-start text-[0.74rem] px-2 py-2 rounded-lg hover:bg-white/[0.06]`,children:`استيراد نسخة`})
-          ]}):null
-        ]}),
-        (0,E.jsx)(`input`,{ref:fr,type:`file`,accept:`.json,application/json`,className:`hidden`,onChange:doImport})
+        (0,E.jsx)(`span`,{className:`hidden`})
       ]}),
       impMsg?(0,E.jsx)(`p`,{className:`text-[0.7rem] mb-2 rounded-xl px-3 py-2`,style:{background:`rgba(255,255,255,.05)`,color:`#9aa4ad`},children:impMsg}):null,
       list.length?(0,E.jsxs)(`div`,{className:`divide-y divide-white/[0.045]`,children:[
