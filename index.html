@@ -152,7 +152,7 @@ function QxAvatar(props){
 /* ================= طبقة السيرفر (Supabase) — اختيارية بالكامل ================= */
 var QxT={
  products:{t:`products`,c:[[`id`,`id`],[`name`,`name`],[`sku`,`sku`],[`unit`,`unit`],[`qty`,`qty`],[`min`,`min`],[`cost`,`cost`],[`price`,`price`],[`place`,`place`]]},
- invoices:{t:`invoices`,c:[[`id`,`id`],[`no`,`no`],[`customer`,`customer`],[`total`,`total`],[`paid`,`paid`],[`date`,`date`],[`note`,`note`],[`status`,`status`],[`approval`,`approval`],[`reject_reason`,`rejectReason`]]},
+ invoices:{t:`invoices`,c:[[`id`,`id`],[`no`,`no`],[`customer`,`customer`],[`total`,`total`],[`paid`,`paid`],[`date`,`date`],[`note`,`note`],[`status`,`status`],[`approval`,`approval`],[`reject_reason`,`rejectReason`],[`subtotal`,`subtotal`],[`lines_discount`,`linesDiscount`],[`discount`,`discount`],[`discount_pct`,`discountPct`]]},
  tickets:{t:`tickets`,c:[[`id`,`id`],[`title`,`title`],[`client`,`client`],[`assignee`,`assignee`],[`due`,`due`],[`priority`,`priority`],[`status`,`status`],[`place`,`place`]]},
  tasks:{t:`tasks`,c:[[`id`,`id`],[`title`,`title`],[`client`,`client`],[`assignee`,`assignee`],[`due`,`due`],[`priority`,`priority`],[`status`,`status`],[`place`,`place`]]},
  expenses:{t:`expenses`,c:[[`id`,`id`],[`title`,`title`],[`amount`,`amount`],[`category`,`category`],[`date`,`date`],[`note`,`note`]]},
@@ -698,6 +698,9 @@ function QxCashier(){
   let{products:pr,setProducts:setPr}=Nt();
   let[inv,setInv]=Ot(`invoices`,[]);
   let[q,setQ]=(0,l.useState)(``),[lines,setLines]=(0,l.useState)([]),[flash,setFlash]=(0,l.useState)(``);
+  let dS=(0,l.useState)(!1),discOpen=dS[0],setDiscOpen=dS[1],
+      dM=(0,l.useState)(`amt`),discMode=dM[0],setDiscMode=dM[1],
+      dV=(0,l.useState)(``),discVal=dV[0],setDiscVal=dV[1];
   let s0=q.trim().toLowerCase();
   let found=s0?(pr||[]).filter(p=>String(p.name||``).toLowerCase().includes(s0)||String(p.sku||``).toLowerCase().includes(s0)).slice(0,6):[];
   let stockOf=id=>{let p=(pr||[]).find(x=>x.id===id);return p?QxNum(p.qty):0};
@@ -714,15 +717,24 @@ function QxCashier(){
   let setQty=(pid,v)=>setLines(ls=>ls.map(x=>{if(x.pid!==pid)return x;let av=stockOf(pid);let q=Math.max(1,QxNum(v));if(q>av){setFlash(`الرف فيه ${av} بس`);setTimeout(()=>setFlash(``),2200);q=av}return {...x,qty:q}}));
   let setPrice=(pid,v)=>setLines(ls=>ls.map(x=>x.pid===pid?{...x,price:QxNum(v)}:x));
   let del=pid=>setLines(ls=>ls.filter(x=>x.pid!==pid));
-  let total=lines.reduce((a,x)=>a+QxNum(x.price)*QxNum(x.qty),0);
+  let setLineDV=(pid,v)=>setLines(ls=>ls.map(x=>x.pid===pid?{...x,dVal:v}:x));
+  let setLineDM=(pid,m)=>setLines(ls=>ls.map(x=>x.pid===pid?{...x,dMode:m}:x));
+  let lineDisc=x=>{let g=QxNum(x.price)*QxNum(x.qty),v=QxNum(x.dVal);return Math.round(Math.min(g,x.dMode===`pct`?g*Math.min(100,Math.max(0,v))/100:Math.max(0,v))*100)/100};
+  let subtotal=lines.reduce((a,x)=>a+QxNum(x.price)*QxNum(x.qty),0);
+  let linesDisc=Math.round(lines.reduce((a,x)=>a+lineDisc(x),0)*100)/100;
+  let afterLines=Math.max(0,subtotal-linesDisc);
+  let dv=QxNum(discVal);
+  let discAmt=discMode===`pct`?afterLines*Math.min(100,Math.max(0,dv))/100:Math.max(0,dv);
+  discAmt=Math.round(Math.min(afterLines,discAmt)*100)/100;
+  let total=Math.max(0,afterLines-discAmt);
   let pieces=lines.reduce((a,x)=>a+QxNum(x.qty),0);
   let save=()=>{
     if(!lines.length)return;
     let n=String((inv||[]).length+1).padStart(3,`0`);
-    let row={id:`i`+Date.now(),no:`INV-`+n,customer:``,total:total,paid:total,date:QxToday(),note:`كاشير`,status:`paid`,approval:QxIsManager()?`approved`:`pending`,items:lines,createdAt:Date.now(),createdBy:(QxSess()&&QxSess().name)||`المدير`};
+    let row={id:`i`+Date.now(),no:`INV-`+n,customer:``,total:total,subtotal:subtotal,linesDiscount:linesDisc,discount:discAmt,discountPct:discMode===`pct`?dv:null,paid:total,date:QxToday(),note:discAmt>0?`كاشير · خصم`:`كاشير`,status:`paid`,approval:QxIsManager()?`approved`:`pending`,items:lines.map(x=>({...x,disc:lineDisc(x)})),createdAt:Date.now(),createdBy:(QxSess()&&QxSess().name)||`المدير`};
     setInv(a=>[row].concat(a));
     setPr(ps=>(ps||[]).map(p=>{let l=lines.find(x=>x.pid===p.id);return l?{...p,qty:Math.max(0,QxNum(p.qty)-QxNum(l.qty))}:p}));
-    setLines([]);
+    setLines([]);setDiscVal(``);setDiscMode(`amt`);
     setFlash(`اتحفظت الفاتورة `+row.no+` — `+QxMoney(total)+` ج.م`);
     setTimeout(()=>setFlash(``),2800);
   };
@@ -748,7 +760,7 @@ function QxCashier(){
       (0,E.jsxs)(`div`,{className:`glass p-4`,children:[
         (0,E.jsxs)(`div`,{className:`flex items-center justify-between mb-2`,children:[
           (0,E.jsx)(`p`,{className:`text-[0.8rem] font-bold`,children:`الفاتورة الحالية`}),
-          (0,E.jsxs)(`span`,{className:`chip bg-white/[0.06] text-dim-main`,children:[lines.length,` صنف · `,pieces,` قطعة`]})
+          (0,E.jsxs)(`div`,{className:`flex items-center gap-1.5`,children:[(0,E.jsx)(`button`,{onClick:()=>setDiscOpen(!0),disabled:!lines.length,className:`chip bg-brand-pink/12 text-brand-pink disabled:opacity-40`,children:`خصم`}),(0,E.jsxs)(`span`,{className:`chip bg-white/[0.06] text-dim-main`,children:[lines.length,` صنف · `,pieces,` قطعة`]})]})
         ]}),
         lines.length?(0,E.jsx)(`div`,{className:`space-y-2`,children:lines.map(x=>{
           let st=stockOf(x.pid);
@@ -767,7 +779,16 @@ function QxCashier(){
                 (0,E.jsx)(`span`,{className:`text-[0.66rem] text-dim-faint shrink-0`,children:`السعر`}),
                 (0,E.jsx)(`input`,{className:`field text-center`,style:{padding:`0.25rem 0`,maxWidth:`96px`},inputMode:`numeric`,dir:`ltr`,value:x.price,onChange:e=>setPrice(x.pid,e.target.value)})
               ]}),
-              (0,E.jsxs)(`span`,{className:`text-[0.8rem] font-bold shrink-0`,dir:`ltr`,children:[QxMoney(QxNum(x.price)*QxNum(x.qty)),` ج.م`]})
+              (0,E.jsxs)(`div`,{className:`shrink-0 text-left`,children:[
+                lineDisc(x)>0&&(0,E.jsxs)(`span`,{className:`block text-[0.6rem] text-dim-faint line-through`,dir:`ltr`,children:[QxMoney(QxNum(x.price)*QxNum(x.qty))]}),
+                (0,E.jsxs)(`span`,{className:`text-[0.8rem] font-bold`,dir:`ltr`,children:[QxMoney(QxNum(x.price)*QxNum(x.qty)-lineDisc(x)),` ج.م`]})
+              ]})
+            ]}),
+            (0,E.jsxs)(`div`,{className:`flex items-center gap-1.5 mt-1.5`,children:[
+              (0,E.jsx)(`span`,{className:`text-[0.62rem] text-dim-faint shrink-0`,children:`خصم الصنف`}),
+              (0,E.jsx)(`input`,{className:`field text-center`,style:{width:`58px`,padding:`0.15rem 0`},inputMode:`numeric`,dir:`ltr`,placeholder:`0`,value:x.dVal||``,onChange:e=>setLineDV(x.pid,e.target.value)}),
+              (0,E.jsx)(`button`,{onClick:()=>setLineDM(x.pid,x.dMode===`pct`?`amt`:`pct`),className:`chip ${x.dMode===`pct`?`bg-brand-pink/15 text-brand-pink`:`bg-white/[0.06] text-dim-main`}`,style:{padding:`2px 8px`,fontSize:`0.62rem`},children:x.dMode===`pct`?`%`:`ج.م`}),
+              lineDisc(x)>0&&(0,E.jsxs)(`span`,{className:`text-[0.62rem] text-state-warn`,dir:`ltr`,children:[`− `,QxMoney(lineDisc(x))]})
             ]}),
             QxNum(x.qty)>st&&(0,E.jsxs)(`p`,{className:`text-[0.64rem] text-state-warn mt-1`,children:[`المتاح في المخزن `,st,` بس`]})
           ]},x.pid)
@@ -775,17 +796,36 @@ function QxCashier(){
           (0,E.jsx)(`p`,{className:`text-[0.8rem] text-dim-main`,children:`مفيش أصناف في الفاتورة`}),
           (0,E.jsx)(`p`,{className:`text-[0.7rem] text-dim-faint mt-1`,children:`دوّر على الصنف من خانة البحث فوق واضغط عليه`})
         ]})
+      ]}),
+      discAmt>0&&(0,E.jsxs)(`div`,{className:`flex items-center justify-between gap-2 mt-3 rounded-xl bg-white/[0.05] border border-white/[0.08] px-3 py-2`,children:[
+        (0,E.jsxs)(`span`,{className:`text-[0.75rem] text-dim-main`,children:[`خصم الفاتورة`,discMode===`pct`&&dv>0?` (${dv}%)`:``]}),
+        (0,E.jsxs)(`span`,{className:`text-[0.78rem] font-bold text-state-warn`,dir:`ltr`,children:[`− `,QxMoney(discAmt),` ج.م`]}),
+        (0,E.jsx)(`button`,{onClick:()=>{setDiscVal(``);setDiscMode(`amt`)},className:`text-dim-faint hover:text-state-danger p-1`,"aria-label":`شيل الخصم`,children:(0,E.jsx)(He,{size:13})})
       ]})
     ]}),
     (0,E.jsxs)(`div`,{className:`sticky bottom-0 z-20 -mx-[var(--pad-x)] px-[var(--pad-x)] py-3 border-t border-white/[0.08] backdrop-blur-xl`,style:{background:`rgba(14,19,25,0.92)`},children:[
       (0,E.jsxs)(`div`,{className:`flex items-center justify-between gap-3`,children:[
         (0,E.jsxs)(`div`,{className:`min-w-0`,children:[
           (0,E.jsx)(`p`,{className:`text-[0.7rem] text-dim-main`,children:`الإجمالي`}),
+          (linesDisc>0||discAmt>0)&&(0,E.jsxs)(`p`,{className:`text-[0.62rem] text-dim-faint`,dir:`ltr`,children:[`الأصناف `,QxMoney(subtotal),` − خصم أصناف `,QxMoney(linesDisc),` − خصم فاتورة `,QxMoney(discAmt)]}),
           (0,E.jsxs)(`p`,{className:`font-bold leading-tight`,style:{fontSize:`var(--fs-stat)`},dir:`ltr`,children:[QxMoney(total),` ج.م`]})
         ]}),
         (0,E.jsxs)(`button`,{onClick:save,disabled:!lines.length,className:`btn btn-primary flex-1 disabled:opacity-45`,style:{maxWidth:`280px`,padding:`0.85rem 1rem`},children:[(0,E.jsx)(je,{size:16}),` حفظ الفاتورة`]})
       ]})
-    ]})
+    ]}),
+    discOpen&&(0,E.jsx)(`div`,{className:`fixed inset-0 z-[60] grid place-items-center p-4 bg-black/70 backdrop-blur-sm`,children:(0,E.jsxs)(`div`,{className:`glass w-full max-w-[380px] p-5 page-enter`,children:[
+      (0,E.jsxs)(`div`,{className:`flex items-center justify-between mb-3`,children:[(0,E.jsx)(`h3`,{className:`font-bold`,children:`خصم على الفاتورة`}),(0,E.jsx)(`button`,{onClick:()=>setDiscOpen(!1),className:`text-dim-main hover:text-white`,children:(0,E.jsx)(He,{size:18})})]}),
+      (0,E.jsxs)(`div`,{className:`flex gap-2 mb-3`,children:[
+        (0,E.jsx)(`button`,{onClick:()=>setDiscMode(`amt`),className:`flex-1 rounded-xl py-2 text-[0.78rem] border ${discMode===`amt`?`border-white/45 bg-white/[0.08]`:`border-white/[0.08]`}`,children:`مبلغ`}),
+        (0,E.jsx)(`button`,{onClick:()=>setDiscMode(`pct`),className:`flex-1 rounded-xl py-2 text-[0.78rem] border ${discMode===`pct`?`border-white/45 bg-white/[0.08]`:`border-white/[0.08]`}`,children:`نسبة %`})
+      ]}),
+      (0,E.jsx)(`input`,{className:`field text-center`,inputMode:`numeric`,dir:`ltr`,placeholder:discMode===`pct`?`مثال 10`:`مثال 500`,value:discVal,onChange:e=>setDiscVal(e.target.value)}),
+      (0,E.jsxs)(`p`,{className:`text-[0.7rem] text-dim-main mt-2`,dir:`rtl`,children:[`الأصناف `,QxMoney(subtotal),` · خصم أصناف `,QxMoney(linesDisc),` · خصم الفاتورة `,QxMoney(discAmt),` · الإجمالي `,QxMoney(total)]}),
+      (0,E.jsxs)(`div`,{className:`flex gap-2 mt-4`,children:[
+        (0,E.jsx)(`button`,{onClick:()=>setDiscOpen(!1),className:`btn btn-primary flex-1`,children:`تطبيق`}),
+        (0,E.jsx)(`button`,{onClick:()=>{setDiscVal(``);setDiscMode(`amt`)},className:`btn btn-ghost`,children:`مسح`})
+      ]})
+    ]})})
   ]})
 }
 function Ah(){
@@ -833,6 +873,12 @@ function Ah(){
         (0,E.jsx)(`input`,{className:`field`,placeholder:`ملاحظة`,value:sel.note||``,onChange:e=>setSel({...sel,note:e.target.value})})
       ]}),
       sel.approval===`pending`&&(0,E.jsxs)(`div`,{className:`mt-3 rounded-xl bg-state-warn/10 px-3 py-2`,children:[(0,E.jsx)(`p`,{className:`text-[0.72rem] text-state-warn mb-2`,children:`الفاتورة دي مستنية تأكيد المدير — مش داخلة الحسابات لسه`}),QxIsManager()?(0,E.jsxs)(E.Fragment,{children:[(0,E.jsx)(`input`,{className:`field mb-2`,placeholder:`سبب الرفض (لو هترفض)`,value:rr,onChange:e=>setRr(e.target.value)}),(0,E.jsxs)(`div`,{className:`flex gap-2`,children:[(0,E.jsx)(`button`,{onClick:()=>{setInv(a=>a.map(x=>x.id===sel.id?{...x,approval:`approved`,approvedAt:Date.now(),approvedBy:(QxSess()&&QxSess().name)||`المدير`}:x));setSel(null);setRr(``)},className:`btn btn-primary flex-1 !py-2 text-[0.75rem]`,children:`اعتماد`}),(0,E.jsx)(`button`,{onClick:()=>{setInv(a=>a.map(x=>x.id===sel.id?{...x,approval:`rejected`,rejectReason:rr||`بدون سبب`,rejectedAt:Date.now()}:x));setSel(null);setRr(``)},className:`btn btn-ghost !py-2 text-[0.75rem] text-state-danger`,children:`رفض`})]})]}):null]}),
+(QxNum(sel.linesDiscount)>0||QxNum(sel.discount)>0)&&(0,E.jsxs)(`div`,{className:`mt-3 rounded-xl bg-white/[0.04] px-3 py-2 space-y-1`,children:[
+        QxNum(sel.subtotal)>0&&(0,E.jsxs)(`div`,{className:`flex items-center justify-between text-[0.72rem]`,children:[(0,E.jsx)(`span`,{className:`text-dim-main`,children:`إجمالي الأصناف`}),(0,E.jsxs)(`span`,{dir:`ltr`,children:[QxMoney(QxNum(sel.subtotal)),` ج.م`]})]}),
+        QxNum(sel.linesDiscount)>0&&(0,E.jsxs)(`div`,{className:`flex items-center justify-between text-[0.72rem]`,children:[(0,E.jsx)(`span`,{className:`text-dim-main`,children:`خصم على الأصناف`}),(0,E.jsxs)(`span`,{className:`text-state-warn`,dir:`ltr`,children:[`− `,QxMoney(QxNum(sel.linesDiscount)),` ج.م`]})]}),
+        QxNum(sel.discount)>0&&(0,E.jsxs)(`div`,{className:`flex items-center justify-between text-[0.72rem]`,children:[(0,E.jsxs)(`span`,{className:`text-dim-main`,children:[`خصم الفاتورة`,sel.discountPct?` (${QxNum(sel.discountPct)}%)`:``]}),(0,E.jsxs)(`span`,{className:`text-state-warn`,dir:`ltr`,children:[`− `,QxMoney(QxNum(sel.discount)),` ج.م`]})]}),
+        (0,E.jsxs)(`div`,{className:`flex items-center justify-between text-[0.75rem] pt-1 border-t border-white/[0.06]`,children:[(0,E.jsx)(`span`,{className:`text-dim-main`,children:`الإجمالي النهائي`}),(0,E.jsxs)(`span`,{className:`font-bold`,dir:`ltr`,children:[QxMoney(QxNum(sel.total)),` ج.م`]})]})
+      ]}),
       sel.approval===`rejected`&&(0,E.jsxs)(`p`,{className:`text-[0.72rem] text-state-danger mt-3 rounded-xl bg-state-danger/10 px-3 py-2`,children:[`مرفوضة — `,sel.rejectReason||`بدون سبب`]}),
       (0,E.jsxs)(`div`,{className:`flex gap-2 mt-4 flex-wrap`,children:[
       
