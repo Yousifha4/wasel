@@ -956,7 +956,7 @@ function QxCashier(){
   ]})
 }
 function Ah(){
-  let[inv,setInv]=Ot(`invoices`,[]),[q,setQ]=(0,l.useState)(``),[st,setSt]=(0,l.useState)(`all`),[sel,setSel]=(0,l.useState)(null),[rr,setRr]=(0,l.useState)(``),[open,setOpen]=(0,l.useState)(!1),[form,u]=(0,l.useState)({no:``,customer:``,total:``,paid:``,date:QxToday(),note:``,status:`open`});
+  let[inv,setInv]=Ot(`invoices`,[]),[q,setQ]=(0,l.useState)(``),[lim,setLim]=(0,l.useState)(12),[st,setSt]=(0,l.useState)(`all`),[sel,setSel]=(0,l.useState)(null),[rr,setRr]=(0,l.useState)(``),[open,setOpen]=(0,l.useState)(!1),[form,u]=(0,l.useState)({no:``,customer:``,total:``,paid:``,date:QxToday(),note:``,status:`open`});
   let list=inv.filter(i=>{
     let okQ=!q||(String(i.no)+` `+String(i.customer)).toLowerCase().includes(q.toLowerCase());
     let okS=st===`all`||(st===`pending`?i.approval===`pending`:i.status===st);
@@ -966,18 +966,18 @@ function Ah(){
   let saveSel=()=>{setInv(a=>a.map(x=>x.id===sel.id?{...sel,total:QxNum(sel.total),paid:QxNum(sel.paid)}:x));setSel(null)};
   return (0,E.jsxs)(`div`,{className:`page-enter space-y-4`,children:[
     (0,E.jsxs)(`div`,{className:`flex flex-wrap items-center gap-2`,children:[
-      (0,E.jsx)(`input`,{className:`field flex-1 min-w-[180px]`,placeholder:`ابحث برقم الفاتورة أو العميل`,value:q,onChange:e=>setQ(e.target.value)}),
+      (0,E.jsx)(`input`,{className:`field flex-1 min-w-[180px]`,placeholder:`ابحث برقم الفاتورة أو العميل`,value:q,onChange:e=>{setQ(e.target.value);setLim(12)}}),
       (0,E.jsx)(`div`,{className:`flex bg-white/[0.05] rounded-xl p-0.5 border border-white/[0.06]`,children:[[`all`,`الكل`],[`open`,`مفتوحة`],[`paid`,`مدفوعة`],[`pending`,`بانتظار التأكيد`]].map(([k,lbl])=>(0,E.jsx)(`button`,{onClick:()=>setSt(k),className:`px-2.5 py-1.5 rounded-lg text-[0.74rem] font-semibold ${st===k?`bg-white/12 text-white`:`text-dim-main`}`,children:lbl},k))}),
       (0,E.jsxs)(`button`,{onClick:()=>setOpen(!0),className:`btn btn-primary`,children:[(0,E.jsx)(Le,{size:15}),` فاتورة جديدة`]})
     ]}),
-    (0,E.jsx)(`div`,{className:`glass p-3 sm:p-4`,children:list.length?(0,E.jsx)(`div`,{className:`space-y-2`,children:list.map(i=>(0,E.jsxs)(`button`,{onClick:()=>setSel({...i}),className:`w-full text-start flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.07] transition`,children:[
+    (0,E.jsx)(`div`,{className:`glass p-3 sm:p-4`,children:list.length?(0,E.jsx)(`div`,{className:`space-y-2`,children:[list.slice(0,lim).map(i=>(0,E.jsxs)(`button`,{onClick:()=>setSel({...i}),className:`w-full text-start flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.07] transition`,children:[
       (0,E.jsxs)(`div`,{className:`min-w-0 flex-1`,children:[
         (0,E.jsxs)(`p`,{className:`text-[0.82rem] font-semibold truncate`,children:[`#`,i.no||`—`,` · `,i.customer||`—`]}),
         (0,E.jsxs)(`p`,{className:`text-[0.7rem] text-dim-faint`,children:[i.date,` · `,i.status===`paid`?`مدفوعة`:`مفتوحة`,i.approval===`pending`?` · بانتظار التأكيد`:i.approval===`rejected`?` · مرفوضة`:``]})
       ]}),
       (0,E.jsx)(`span`,{className:`text-[0.85rem] font-bold text-brand-mist`,dir:`ltr`,children:QxMoney(i.total)}),
       (0,E.jsx)(`span`,{className:`text-dim-faint text-[0.7rem]`,children:`›`})
-    ]},i.id))}):(0,E.jsx)(QxEmpty,{t:`مفيش فواتير في الأرشيف — اضغط "فاتورة جديدة"`})}),
+    ]},i.id)),(list.length>lim)&&(0,E.jsxs)(`button`,{onClick:()=>setLim(lim+12),className:`btn btn-ghost w-full mt-1 text-[0.74rem]`,children:[`عرض المزيد · فاضل `,list.length-lim]})]}):(0,E.jsx)(QxEmpty,{t:`مفيش فواتير في الأرشيف — اضغط "فاتورة جديدة"`})}),
     open&&(0,E.jsx)(`div`,{className:`fixed inset-0 z-[60] grid place-items-center p-4 bg-black/70 backdrop-blur-sm`,children:(0,E.jsxs)(`div`,{className:`glass w-full max-w-[430px] p-5 page-enter max-h-[90dvh] overflow-y-auto`,children:[
       (0,E.jsxs)(`div`,{className:`flex items-center justify-between mb-4`,children:[(0,E.jsx)(`h3`,{className:`font-bold`,children:`فاتورة جديدة`}),(0,E.jsx)(`button`,{onClick:()=>setOpen(!1),className:`text-dim-main hover:text-white`,children:(0,E.jsx)(He,{size:18})})]}),
       (0,E.jsxs)(`div`,{className:`space-y-2.5`,children:[
