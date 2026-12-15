@@ -236,9 +236,11 @@ function QxThemeApply(t){
 function QxAccent(){try{let t=QxPrefs().theme;return t&&t.light?t.light:`#e11d74`}catch(e){return `#e11d74`}}
 function QxApplyPrefs(){try{var w=null;try{w=QxWho()}catch(e){};QxThemeApply((w&&w.theme)||QxPrefs().theme)}catch(e){}}
 try{QxApplyPrefs()}catch(e){}
+var QxSbDefault={url:`https://nshobgibpthnnezouceu.supabase.co`,key:`eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5zaG9iZ2licHRobm5lem91Y2V1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMzA3NDYsImV4cCI6MjExMjkwNjc0Nn0.KTQ5HRrErI6SlLWMsYX5EKDCHrzQnGBHvagCIXY0mHk`};
 var QxSb={
  client:null,busy:!1,applying:!1,tm:null,setters:{},chans:{},subs:new Set(),
- cfg(){try{return JSON.parse(localStorage.getItem(`wasl.sb`)||`null`)||{url:``,key:``}}catch(e){return {url:``,key:``}}},
+ cfg(){try{var c=JSON.parse(localStorage.getItem(`wasl.sb`)||`null`);if(c&&c.url&&c.key)return c}catch(e){}
+   return {url:QxSbDefault.url,key:QxSbDefault.key}},
  save(c){try{localStorage.setItem(`wasl.sb`,JSON.stringify({url:String(c&&c.url||``).trim(),key:String(c&&c.key||``).trim()}))}catch(e){}QxSb.emit()},
  meta(){try{return JSON.parse(localStorage.getItem(`wasl.sbmeta`)||`null`)||{s:`off`,at:0,err:``}}catch(e){return {s:`off`,at:0,err:``}}},
  setMeta(m){try{localStorage.setItem(`wasl.sbmeta`,JSON.stringify(m))}catch(e){}QxSb.emit()},
