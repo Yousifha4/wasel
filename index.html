@@ -1254,7 +1254,10 @@ function QxCashier(){
   let rmXoLine=i=>setXoLines(ls=>ls.filter((_,k)=>k!==i));
   let custNames=(()=>{let m={},o=[];soRows.forEach(r=>{if(r.kind!==`customer`)return;let k=String(r.who||``).trim();if(!k)return;let kk=k.toLowerCase();if(m[kk])return;m[kk]=1;o.push(k)});return o})();
   let custHits=xoQ.trim()?custNames.filter(n=>n.toLowerCase().indexOf(xoQ.trim().toLowerCase())>=0).slice(0,5):custNames.slice(0,5);
-  let openXo=()=>{setXoOpen(!0);setXoMsg(``)};
+  let openXo=()=>{
+    setXoOpen(!0);setXoMsg(``);
+    if(lines.length)setXoLines(lines.map(l=>({pid:l.pid,name:l.name,qty:QxNum(l.qty),price:QxNum(l.price)})));
+  };
   let saveXo=()=>{
     let nm=String(xoWho||xoQ||``).trim(),amt=xoLines.length?xoTotal:QxNum(xoAmt);
     if(!nm){setXoMsg(`اختار عميل أو اكتب اسمه`);return}
@@ -1384,7 +1387,8 @@ function QxCashier(){
       ]}),
       xoWho?(0,E.jsxs)(`div`,{children:[
         (0,E.jsxs)(`p`,{className:`text-[0.74rem] text-dim-main mb-2`,children:[`العميل: `,(0,E.jsx)(`b`,{className:`text-white`,children:xoWho})]}),
-        (0,E.jsx)(`p`,{className:`text-[0.7rem] text-dim-main mb-1`,children:`البضاعة اللي خدها (اختياري)`}),
+        lines.length?(0,E.jsx)(`p`,{className:`text-[0.66rem] text-state-ok mb-1`,children:`البنود تحت جاية من الفاتورة الحالية — تقدر تعدّل الكمية أو السعر أو تزود صنف`}):null,
+        (0,E.jsx)(`p`,{className:`text-[0.7rem] text-dim-main mb-1`,children:lines.length?`بضاعة الفاتورة`:`البضاعة اللي خدها (اختياري)`}),
         (0,E.jsx)(`input`,{className:`field`,placeholder:`دوّر على صنف…`,value:xoPick,onChange:e=>setXoPick(e.target.value)}),
         xoHits.length?(0,E.jsx)(`div`,{className:`mt-1 space-y-1`,children:xoHits.map(p=>(0,E.jsxs)(`button`,{onClick:()=>addXoLine(p),style:{display:`flex`,alignItems:`center`,justifyContent:`space-between`,width:`100%`,padding:`.45rem .7rem`,borderRadius:`.7rem`,background:`rgba(255,255,255,.05)`,border:`1px solid rgba(255,255,255,.09)`,fontSize:`0.78rem`},children:[(0,E.jsx)(`span`,{className:`truncate`,children:p.name}),(0,E.jsxs)(`span`,{style:{opacity:.7,whiteSpace:`nowrap`},children:[QxMoney(p.price),` ج.م`]})]},p.id))}):null,
         xoLines.length?(0,E.jsx)(`div`,{className:`mt-2 space-y-1`,children:xoLines.map((x,i)=>(0,E.jsxs)(`div`,{style:{display:`flex`,alignItems:`center`,gap:`.35rem`,fontSize:`0.76rem`,padding:`.35rem .5rem`,borderRadius:`.6rem`,background:`rgba(255,255,255,.04)`},children:[(0,E.jsx)(`span`,{className:`truncate`,style:{flex:1},children:x.name}),(0,E.jsx)(`input`,{type:`number`,inputMode:`numeric`,value:x.qty,onChange:e=>setXoLines(ls=>ls.map((y,k)=>k===i?{...y,qty:Math.max(1,QxNum(e.target.value))}:y)),style:{width:`3.1rem`,padding:`.2rem`,borderRadius:`.5rem`,background:`rgba(255,255,255,.07)`,border:`1px solid rgba(255,255,255,.12)`,textAlign:`center`,fontSize:`0.74rem`},"aria-label":`الكمية`}),(0,E.jsx)(`input`,{type:`number`,inputMode:`numeric`,value:x.price,onChange:e=>setXoLines(ls=>ls.map((y,k)=>k===i?{...y,price:QxNum(e.target.value)}:y)),style:{width:`4.2rem`,padding:`.2rem`,borderRadius:`.5rem`,background:`rgba(255,255,255,.07)`,border:`1px solid rgba(255,255,255,.12)`,textAlign:`center`,fontSize:`0.74rem`},"aria-label":`السعر`}),(0,E.jsx)(`span`,{style:{opacity:.7,whiteSpace:`nowrap`,fontSize:`0.7rem`},children:QxMoney(QxNum(x.price)*QxNum(x.qty))}),(0,E.jsx)(`button`,{onClick:()=>rmXoLine(i),className:`text-dim-faint`,style:{padding:`0 .2rem`},"aria-label":`شيل`,children:`×`})]},i))}):null,
