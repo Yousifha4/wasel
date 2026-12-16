@@ -5,7 +5,7 @@
     <script>
       /* تحديث ذاتي: لو فيه نسخة أحدث على السيرفر، الصفحة بتنقل نفسها عليها */
       (function () {
-        var BUILD = "86";
+        var BUILD = "87";
         try {
           try { localStorage.removeItem("wasl.acctpin"); sessionStorage.removeItem("wasl.acctok"); } catch (e) {}
           if (!/^https?:$/.test(location.protocol)) return;
@@ -1735,10 +1735,11 @@ function QxTech(){
   ]})
 }
 
+var QxShopName=`شركة بداية`;
 var QxAppIcon=`data:image/png;base64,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`;
 function QxDrawInvoice(cv,inv,rec){
   if(!cv||!inv)return;
-  var shop=(function(){try{var o=JSON.parse(localStorage.getItem(`wasl.shop`)||`{}`);return (o&&o.label)||`بداية`}catch(e){return `بداية`}})();
+  var shop=QxShopName;
   var items=(Array.isArray(inv.items)&&inv.items.length)?inv.items:((rec&&Array.isArray(rec.items))?rec.items:[]);
   var photo=(rec&&rec.photo)||inv.photo||``;
   var sub=QxNum(inv.subtotal)||items.reduce(function(a,x){return a+QxNum(x.price)*QxNum(x.qty)},0);
@@ -1843,7 +1844,7 @@ function QxDrawInvoice(cv,inv,rec){
   c.textAlign=`right`; c.fillStyle=apCol; c.font=`700 16px Cairo, "Segoe UI", sans-serif`;
   c.fillText(apTxt,R,H-52);
   c.fillStyle=`#9ca3af`; c.font=`400 12px Cairo, sans-serif`;
-  c.fillText(`بداية — إدارة المحل والمخزن وفريق الميدان`,R,H-28);
+  c.fillText(QxShopName+` — إدارة المحل والمخزن وفريق الميدان`,R,H-28);
 }
 
 function QxPdfBytes(cv){
