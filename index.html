@@ -5,7 +5,7 @@
     <script>
       /* تحديث ذاتي: لو فيه نسخة أحدث على السيرفر، الصفحة بتنقل نفسها عليها */
       (function () {
-        var BUILD = "81";
+        var BUILD = "82";
         try {
           try { localStorage.removeItem("wasl.acctpin"); sessionStorage.removeItem("wasl.acctok"); } catch (e) {}
           if (!/^https?:$/.test(location.protocol)) return;
@@ -1488,6 +1488,12 @@ function QxTechStore(){
 }
 function QxTechGet(id){var o=QxTechStore();return o[String(id||``)]||null}
 function QxTechPut(all){try{localStorage.setItem(`wasl.tech`,JSON.stringify(all||{}))}catch(e){}}
+function QxTechWho(i){
+  if(!i)return ``;
+  var r=QxTechGet(i.id);
+  var n=(r&&r.techName)||i.techName||``;
+  return n?` · `+n:``;
+}
 function QxTechDrop(id){var o=QxTechStore();if(!o[String(id||``)])return;delete o[String(id||``)];QxTechPut(o)}
 function QxTechApprove(sel,setInv,setPr){
   if(!sel)return;
@@ -1584,10 +1590,10 @@ function QxTech(){
     if(!nm){setMsg(`اكتب اسم العميل الأول`);return}
     if(!lines.length){setMsg(`الفاتورة فاضية`);return}
     let seq=(inv||[]).reduce((a,x)=>{let m=/^TEC-(\d+)$/.exec(String(x.no||``));return m?Math.max(a,Number(m[1])):a},0)+1;
-    let who=(QxSess()&&QxSess().name)||`الفني`;
+    let who=(QxSess()&&QxSess().name)||(function(){try{var u=JSON.parse(localStorage.getItem(`wasl.user`)||`null`);return (u&&u.name)||``}catch(e){return ``}})()||`الفني`;
     let items=lines.map(x=>({...x,disc:lineDisc(x)}));
     let tid=`i`+Date.now();
-    let row={id:tid,no:`TEC-`+String(seq).padStart(3,`0`),customer:nm,total:total,subtotal:subtotal,linesDiscount:linesDisc,discount:discAmt,discountPct:discMode===`pct`?dv:null,paid:total,date:QxToday(),note:String(note||``).trim()||`فاتورة فني — `+who,status:`paid`,approval:`pending`,by:`tech`,techName:who,photo:photo||``,items:items,createdAt:Date.now(),createdBy:who};
+    let row={id:tid,no:`TEC-`+String(seq).padStart(3,`0`),customer:nm,total:total,subtotal:subtotal,linesDiscount:linesDisc,discount:discAmt,discountPct:discMode===`pct`?dv:null,paid:total,date:QxToday(),note:String(note||``).trim()||`فاتورة فني — `+who,status:`paid`,approval:`pending`,by:`tech`,techName:who,techId:(QxSess()&&QxSess().id)||``,photo:photo||``,items:items,createdAt:Date.now(),createdBy:who};
     let mkRec=ph=>({by:`tech`,techName:who,photo:ph,items:items,stockApplied:!1,no:row.no,customer:nm,at:Date.now()});
     let all=Object.assign({},QxTechStore());
     all[tid]=mkRec(photo||``);
@@ -1747,7 +1753,7 @@ function Ah(){
     (0,E.jsx)(`div`,{className:`glass p-3 sm:p-4`,children:list.length?(0,E.jsx)(`div`,{className:`space-y-2`,children:[list.slice(0,lim).map(i=>(0,E.jsxs)(`button`,{onClick:()=>setSel({...i}),className:`w-full text-start flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.07] transition`,children:[
       (0,E.jsxs)(`div`,{className:`min-w-0 flex-1`,children:[
         (0,E.jsxs)(`p`,{className:`text-[0.82rem] font-semibold truncate`,children:[`#`,i.no||`—`,` · `,i.customer||`—`]}),
-        (0,E.jsxs)(`p`,{className:`text-[0.7rem] text-dim-faint`,children:[i.date,` · `,i.approval===`pending`?(0,E.jsx)(`span`,{style:{color:`#f59e0b`,fontWeight:600},children:`بانتظار التأكيد`}):i.status===`paid`?`مدفوعة`:`مفتوحة`,i.approval===`rejected`?` · مرفوضة`:``,(i.by===`tech`||techMap[String(i.id||``)])?` · فاتورة فني`:``]})
+        (0,E.jsxs)(`p`,{className:`text-[0.7rem] text-dim-faint`,children:[i.date,` · `,i.approval===`pending`?(0,E.jsx)(`span`,{style:{color:`#f59e0b`,fontWeight:600},children:`بانتظار التأكيد`}):i.status===`paid`?`مدفوعة`:`مفتوحة`,i.approval===`rejected`?` · مرفوضة`:``,(i.by===`tech`||techMap[String(i.id||``)])?` · فاتورة فني`+QxTechWho(i):``]})
       ]}),
       (0,E.jsx)(`span`,{className:`text-[0.85rem] font-bold text-brand-mist`,dir:`ltr`,children:QxMoney(i.total)}),
       (0,E.jsx)(`span`,{className:`text-dim-faint text-[0.7rem]`,children:`›`})
