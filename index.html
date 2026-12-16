@@ -5,7 +5,7 @@
     <script>
       /* تحديث ذاتي: لو فيه نسخة أحدث على السيرفر، الصفحة بتنقل نفسها عليها */
       (function () {
-        var BUILD = "78";
+        var BUILD = "79";
         try {
           try { localStorage.removeItem("wasl.acctpin"); sessionStorage.removeItem("wasl.acctok"); } catch (e) {}
           if (!/^https?:$/.test(location.protocol)) return;
@@ -1742,7 +1742,7 @@ function Ah(){
     (0,E.jsxs)(`div`,{className:`flex flex-wrap items-center gap-2`,children:[
       (0,E.jsx)(`input`,{className:`field flex-1 min-w-[180px]`,placeholder:`ابحث برقم الفاتورة أو العميل`,value:q,onChange:e=>{setQ(e.target.value);setLim(12)}}),
       (0,E.jsx)(`div`,{className:`flex bg-white/[0.05] rounded-xl p-0.5 border border-white/[0.06]`,children:[[`all`,`الكل`],[`open`,`مفتوحة`],[`paid`,`مدفوعة`],[`pending`,`بانتظار التأكيد`]].map(([k,lbl])=>(0,E.jsx)(`button`,{onClick:()=>setSt(k),className:`px-2.5 py-1.5 rounded-lg text-[0.74rem] font-semibold ${st===k?`bg-white/12 text-white`:`text-dim-main`}`,children:lbl},k))}),
-      (0,E.jsxs)(`button`,{onClick:()=>setOpen(!0),className:`btn btn-primary`,children:[(0,E.jsx)(Le,{size:15}),` فاتورة جديدة`]})
+      null
     ]}),
     (0,E.jsx)(`div`,{className:`glass p-3 sm:p-4`,children:list.length?(0,E.jsx)(`div`,{className:`space-y-2`,children:[list.slice(0,lim).map(i=>(0,E.jsxs)(`button`,{onClick:()=>setSel({...i}),className:`w-full text-start flex items-center gap-3 p-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.07] transition`,children:[
       (0,E.jsxs)(`div`,{className:`min-w-0 flex-1`,children:[
@@ -1751,7 +1751,7 @@ function Ah(){
       ]}),
       (0,E.jsx)(`span`,{className:`text-[0.85rem] font-bold text-brand-mist`,dir:`ltr`,children:QxMoney(i.total)}),
       (0,E.jsx)(`span`,{className:`text-dim-faint text-[0.7rem]`,children:`›`})
-    ]},i.id)),(list.length>4)?(0,E.jsxs)(`div`,{className:`mt-2 flex gap-1.5`,children:[(lim<list.length)?(0,E.jsxs)(`button`,{onClick:function(){setLim(list.length)},className:`btn btn-ghost flex-1 text-[0.74rem]`,children:[`عرض المزيد · فاضل `,list.length-lim]}):null,(lim>4)?(0,E.jsx)(`button`,{onClick:function(){setLim(4)},className:`btn btn-ghost text-[0.74rem]`,children:`عرض أقل`}):null]}):null]}):(0,E.jsx)(QxEmpty,{t:`مفيش فواتير في الأرشيف — اضغط "فاتورة جديدة"`})}),
+    ]},i.id)),(list.length>4)?(0,E.jsxs)(`div`,{className:`mt-2 flex gap-1.5`,children:[(lim<list.length)?(0,E.jsxs)(`button`,{onClick:function(){setLim(list.length)},className:`btn btn-ghost flex-1 text-[0.74rem]`,children:[`عرض المزيد · فاضل `,list.length-lim]}):null,(lim>4)?(0,E.jsx)(`button`,{onClick:function(){setLim(4)},className:`btn btn-ghost text-[0.74rem]`,children:`عرض أقل`}):null]}):null]}):(0,E.jsx)(QxEmpty,{t:`مفيش فواتير في الأرشيف لسه — الفواتير بتيجي من تسجيل المبيعات أو فاتورة الفني`})}),
     open&&(0,E.jsx)(`div`,{className:`fixed inset-0 z-[60] grid place-items-center p-4 bg-black/70 backdrop-blur-sm`,children:(0,E.jsxs)(`div`,{className:`glass w-full max-w-[430px] p-5 page-enter max-h-[90dvh] overflow-y-auto`,children:[
       (0,E.jsxs)(`div`,{className:`flex items-center justify-between mb-4`,children:[(0,E.jsx)(`h3`,{className:`font-bold`,children:`فاتورة جديدة`}),(0,E.jsx)(`button`,{onClick:()=>setOpen(!1),className:`text-dim-main hover:text-white`,children:(0,E.jsx)(He,{size:18})})]}),
       (0,E.jsxs)(`div`,{className:`space-y-2.5`,children:[
