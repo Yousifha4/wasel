@@ -5,7 +5,7 @@
     <script>
       /* تحديث ذاتي: لو فيه نسخة أحدث على السيرفر، الصفحة بتنقل نفسها عليها */
       (function () {
-        var BUILD = "88";
+        var BUILD = "89";
         try {
           try { localStorage.removeItem("wasl.acctpin"); sessionStorage.removeItem("wasl.acctok"); } catch (e) {}
           if (!/^https?:$/.test(location.protocol)) return;
@@ -1751,14 +1751,12 @@ function QxDrawMini(cv,inv,rec){
   c.fillText(`فاتورة فني`,S-14,46);
   c.strokeStyle=`#e5e7eb`; c.lineWidth=1;
   c.beginPath(); c.moveTo(14,60); c.lineTo(S-14,60); c.stroke();
-  c.fillStyle=`#111827`; c.font=`700 17px Cairo, "Segoe UI", sans-serif`;
-  c.fillText(String(inv.no||`—`),S-14,80);
   c.fillStyle=`#6b7280`; c.font=`400 11px Cairo, sans-serif`;
   var cu=String(inv.customer||`—`); if(cu.length>20)cu=cu.slice(0,19)+`…`;
-  c.fillText(cu,S-14,100);
+  c.fillText(cu,S-14,86);
   var tn=String((rec&&rec.techName)||inv.techName||``);
-  if(tn){ if(tn.length>20)tn=tn.slice(0,19)+`…`; c.fillText(tn,S-14,118); }
-  c.fillStyle=`#f3f4f6`; c.fillRect(14,136,S-28,1);
+  if(tn){ if(tn.length>20)tn=tn.slice(0,19)+`…`; c.fillText(tn,S-14,110); }
+  c.fillStyle=`#f3f4f6`; c.fillRect(14,128,S-28,1);
   c.fillStyle=`#111827`; c.font=`700 22px Cairo, "Segoe UI", sans-serif`; c.textAlign=`left`; c.direction=`ltr`;
   c.fillText(QxMoney(inv.total),14,S-30);
   c.direction=`rtl`;
