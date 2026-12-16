@@ -5,7 +5,7 @@
     <script>
       /* تحديث ذاتي: لو فيه نسخة أحدث على السيرفر، الصفحة بتنقل نفسها عليها */
       (function () {
-        var BUILD = "110";
+        var BUILD = "111";
         try {
           try { localStorage.removeItem("wasl.acctpin"); sessionStorage.removeItem("wasl.acctok"); } catch (e) {}
           if (!/^https?:$/.test(location.protocol)) return;
@@ -27,6 +27,17 @@
             .catch(function () {});
         } catch (e) {}
       })();
+    </script>
+    <script>
+      /* service worker: التطبيق يفتح من غير نت، والتحديث بيتجاب من الشبكة الأول */
+      if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker
+            .register("./sw.js", { scope: "./", updateViaCache: "none" })
+            .then(function (reg) { try { reg.update(); } catch (e) {} })
+            .catch(function () {});
+        });
+      }
     </script>
     <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAABgFBMVEULFxQvyPUAAABRxvkGCwUo0/Zny/kmt9k1u/Fu1f4LFxQQJihV0/4XRlALFhMxeJIsiKkvk7gyptJIu/AXNToYO0QoWGgKFhQKFxQxZnoMFhVKps4lRk4YVmMvboYtnMRDeY9FiqcTVFsbZXcddIketsxUnboAJAAcgpY2gJ1JnsN+4P+C4/8KDw8JDw8NIB8AKioebYQeiqAc1e0hPkQvUl0zreAy4P9mrs5lstFguOEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAakic4AAAAgHRSTlP+/wH/////////z////03//////////2WY/y7///////////////8H//////8wUf8G/////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGzk/vkAAAKMSURBVHja3ZfZcuMgEEXBgIwEaLdseV/ibJPZ9/n/D5sG5NhKqiwk8jJzHxJVontMN1wMaNToLp5FyFHRLL47+VDze+rsbhjTFmDe024Q8zMgRoMUnwAD/ZYAgDkarLkBRMMBkQZMkYemI/Qp8gFEIxQjL8Vo5geYocgP4Gn/N0StBvtVAtrWSzQQoYiUMgT9/j6MsCEFAQVBGG6H+JeEE2IJwdO2/xjoLuRcI6QmhMveBKF9Qa2q1FSx6D2AJATbLz2Llami7OE1Ayj051b6mWZQhVsN5p1VJeCpkoSEf+xf1/q5cgCI5Bv8wHIH7+bQvjChthriCMgltGqFSU1hEWkJ4xdmOicOgAyTfAHv7gTNYBHJFGmCyjEviNMslJjr1UvCIuUYNNaCJ70e6s4BlHoEmGdJCv0nHH9lIGzF8aZ74QaP4M9Lnd41+BkmF8q7JzCV+pMESha3S5pifkqBXsZhGNSdhIku+0AzBgms8gZwZjzddo/hhmFRslQ1dRdFC/Hu1gmg2Gd6bwHnBkAFmtCV6BJ6qD5ifJPaxj88qHJitSYGIa6HD5rIMrrCP+3cpXo6mk2VlmZLuLoUIDDgYgcq1BdDUJdv01rncUevB0lB+6CH6N4ANqK9u0ArFl1RpisG6wfbEmRGXwBkZxxg68F29bL8kajL/5hwZp1xIITvD2YQK1TSy8HB7lDIdSegJgnda/+4PWM60JDoshNAwXdkz0FulDeBTp02RWVCzC6ibOPM8Q/htCHvjRu/kB6DcPtmEaylBsBw6uiHGo7j8XHc1iaZ0H7fKq8PGv/vIcr7oOl91PU+bI98j/veFw7/K4//pWv4te/DW108B15937/l5dvU0ev6/2z7C5pFIpSdj621AAAAAElFTkSuQmCC" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
