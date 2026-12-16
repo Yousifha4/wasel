@@ -5,7 +5,7 @@
     <script>
       /* تحديث ذاتي: لو فيه نسخة أحدث على السيرفر، الصفحة بتنقل نفسها عليها */
       (function () {
-        var BUILD = "79";
+        var BUILD = "80";
         try {
           try { localStorage.removeItem("wasl.acctpin"); sessionStorage.removeItem("wasl.acctok"); } catch (e) {}
           if (!/^https?:$/.test(location.protocol)) return;
@@ -1751,7 +1751,7 @@ function Ah(){
       ]}),
       (0,E.jsx)(`span`,{className:`text-[0.85rem] font-bold text-brand-mist`,dir:`ltr`,children:QxMoney(i.total)}),
       (0,E.jsx)(`span`,{className:`text-dim-faint text-[0.7rem]`,children:`›`})
-    ]},i.id)),(list.length>4)?(0,E.jsxs)(`div`,{className:`mt-2 flex gap-1.5`,children:[(lim<list.length)?(0,E.jsxs)(`button`,{onClick:function(){setLim(list.length)},className:`btn btn-ghost flex-1 text-[0.74rem]`,children:[`عرض المزيد · فاضل `,list.length-lim]}):null,(lim>4)?(0,E.jsx)(`button`,{onClick:function(){setLim(4)},className:`btn btn-ghost text-[0.74rem]`,children:`عرض أقل`}):null]}):null]}):(0,E.jsx)(QxEmpty,{t:`مفيش فواتير في الأرشيف لسه — الفواتير بتيجي من تسجيل المبيعات أو فاتورة الفني`})}),
+    ]},i.id)),(list.length>4)?(0,E.jsxs)(`div`,{className:`mt-2 flex gap-1.5`,children:[(lim<list.length)?(0,E.jsxs)(`button`,{onClick:function(){setLim(list.length)},className:`btn btn-ghost flex-1 text-[0.74rem]`,children:[`عرض المزيد · فاضل `,list.length-lim]}):null,(lim>4)?(0,E.jsx)(`button`,{onClick:function(){setLim(4)},className:`btn btn-ghost text-[0.74rem]`,children:`عرض أقل`}):null]}):null]}):(0,E.jsx)(QxEmpty,{t:`مفيش فواتير في الأرشيف لسه — الفواتير بتيجي من فاتورة الفني`})}),
     open&&(0,E.jsx)(`div`,{className:`fixed inset-0 z-[60] grid place-items-center p-4 bg-black/70 backdrop-blur-sm`,children:(0,E.jsxs)(`div`,{className:`glass w-full max-w-[430px] p-5 page-enter max-h-[90dvh] overflow-y-auto`,children:[
       (0,E.jsxs)(`div`,{className:`flex items-center justify-between mb-4`,children:[(0,E.jsx)(`h3`,{className:`font-bold`,children:`فاتورة جديدة`}),(0,E.jsx)(`button`,{onClick:()=>setOpen(!1),className:`text-dim-main hover:text-white`,children:(0,E.jsx)(He,{size:18})})]}),
       (0,E.jsxs)(`div`,{className:`space-y-2.5`,children:[
