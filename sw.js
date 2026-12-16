@@ -1,7 +1,7 @@
 /* بداية — service worker
    نسخة الكاش بتتغير مع كل build، وأي كاش قديم بيتشال عند التنشيط.
    الصفحة نفسها بتتجاب من الشبكة الأول (عشان مفيش نسخة قديمة تعلق)، والكاش هو الاحتياطي وقت مفيش نت. */
-const V = "v114";
+const V = "v115";
 const CACHE = "wasel-" + V;
 const SCOPE = new URL("./", self.location.href).pathname;
 const SHELL = ["./", "./index.html"];
